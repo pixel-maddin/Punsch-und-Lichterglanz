@@ -13,11 +13,11 @@
  *
  * Alle Höhen hängen an G, der Bodenlinie (Oberkante der Tresenansicht).
  */
-import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612011000';
-import * as Z from './zeit.js?v=202612011000';
-import * as S from './spiel.js?v=202612011000';
-import { FASSADEN } from './config.js?v=202612011000';
-import * as C from './config.js?v=202612011000';
+import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612011100';
+import * as Z from './zeit.js?v=202612011100';
+import * as S from './spiel.js?v=202612011100';
+import { FASSADEN } from './config.js?v=202612011100';
+import * as C from './config.js?v=202612011100';
 
 // 01.11. Neue Optik (Nutzer: „voll geschmückt am Tag nur noch Pixelbrei"): Lichterketten tagsüber aus,
 // Hintergrund im Dunst, Bodenschatten und Kontur für die Garten-Deko. Seit 01.11. Standard; ?optik=alt zeigt
@@ -1923,11 +1923,15 @@ function wetterhahn(c, x, y, t) {
 /** Polarlicht: grüne, langsam wogende Bänder am Nachthimmel. */
 function polarlicht(c, G, w, t) {
   const a = Math.min(1, (w.dunkel - 0.25) * 2);
+  // 01.12. (gemeldet: am Stand nicht zu sehen, im Foto zu weit oben): Vorher fest bei y 22 - am Stand lag es
+  // hinter Kopfzeile, Zielleiste und den Knöpfen oben, im Foto (größeres G) weit über dem Haus. Jetzt an der
+  // Bodenlinie: die Bänder reichen bis knapp über den Dachfirst (≈ G - 92), etwas kräftiger als vorher.
+  const oben = Math.max(8, G - 150);
   for (let x = 0; x < 180; x += 1) {
     for (let b = 0; b < 2; b++) {
-      const y0 = 22 + b * 14 + Math.sin(x * 0.045 + t * 0.25 + b * 2) * 8 + Math.sin(x * 0.11 - t * 0.4) * 3;
+      const y0 = oben + b * 14 + Math.sin(x * 0.045 + t * 0.25 + b * 2) * 8 + Math.sin(x * 0.11 - t * 0.4) * 3;
       const h = 10 + Math.sin(x * 0.07 + t * 0.3 + b) * 4;
-      const st = (0.5 + 0.5 * Math.sin(x * 0.09 + t * 0.6 + b * 3)) * a * (b ? 0.18 : 0.26);
+      const st = (0.5 + 0.5 * Math.sin(x * 0.09 + t * 0.6 + b * 3)) * a * (b ? 0.24 : 0.34);
       c.fillStyle = `rgba(${b ? '120,240,190' : '90,255,150'},${st.toFixed(3)})`;
       c.fillRect(x, Math.round(y0), 1, Math.round(h));
     }
