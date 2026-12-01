@@ -16,11 +16,11 @@
  * Gleiches Gerüst wie christbaum.js: eigenes Canvas (#miniCv), 180 Pixel
  * breit, Kulisse als Zwischenbild, Schrift über minihud.js.
  */
-import * as C from './config.js?v=202611281100';
-import * as Z from './zeit.js?v=202611281100';
-import * as T from './ton.js?v=202611281100';
-import * as MH from './minihud.js?v=202611281100';
-import { r, p, ton, figurGross, neueFarben } from './pixel.js?v=202611281100';
+import * as C from './config.js?v=202612011000';
+import * as Z from './zeit.js?v=202612011000';
+import * as T from './ton.js?v=202612011000';
+import * as MH from './minihud.js?v=202612011000';
+import { r, p, ton, figurGross, neueFarben } from './pixel.js?v=202612011000';
 
 const $ = (s) => document.querySelector(s);
 const W = 180;
@@ -293,6 +293,9 @@ function schritt(dt) {
   const g = spiel;
   // Übungsplätzchen: Solange der erste Kunde wartet, läuft die Rundenzeit nicht
   g.t += g.t >= 0 && g.kunde && g.kunde.uebung && g.kunde.phase !== 'geht' ? 0 : dt;
+  // 01.12. (gemeldet: „LOS!" blieb stehen, bis das erste Plätzchen fertig war): Beim Übungsplätzchen steht
+  // g.t bei 0 - das LOS! zählt deshalb seine eigene, echte Zeit seit Ende des Countdowns
+  if (g.t >= 0) g.losT = (g.losT || 0) + dt;
   if (g.t >= 0 && !g.aus && g.t >= C.BACK_DAUER) {
     g.aus = true;
     if (fertig) T.spiele('fertig');
@@ -858,5 +861,5 @@ function zeichne(t) {
   for (const x of g.texte) if (!x.gezeigt) { x.gezeigt = true; MH.schwebe(x.x, x.y, x.text, x.farbe, x.text.length > 6 ? 0.8 : 1.1); }
   const rest = Math.max(0, Math.ceil(C.BACK_DAUER - Math.max(0, g.t)));
   MH.setzeKopf({ zeit: rest, knapp: rest <= 5 && g.t >= 0, kette: g.kette, ketteAnteil: g.kette > 1 ? 1 : 0, punkte: g.punkte });
-  MH.mitte(g.aus ? 'ZEIT UM!' : g.t < 0 ? String(Math.ceil(-g.t)) : g.t < 0.6 ? 'LOS!' : null, g.t < 0 && !g.aus ? '#ffffff' : '#ffe27a');
+  MH.mitte(g.aus ? 'ZEIT UM!' : g.t < 0 ? String(Math.ceil(-g.t)) : (g.losT || 0) < 0.6 ? 'LOS!' : null, g.t < 0 && !g.aus ? '#ffffff' : '#ffe27a');
 }
