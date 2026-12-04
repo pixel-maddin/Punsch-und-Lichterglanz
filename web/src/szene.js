@@ -13,11 +13,11 @@
  *
  * Alle Höhen hängen an G, der Bodenlinie (Oberkante der Tresenansicht).
  */
-import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612011100';
-import * as Z from './zeit.js?v=202612011100';
-import * as S from './spiel.js?v=202612011100';
-import { FASSADEN } from './config.js?v=202612011100';
-import * as C from './config.js?v=202612011100';
+import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612041000';
+import * as Z from './zeit.js?v=202612041000';
+import * as S from './spiel.js?v=202612041000';
+import { FASSADEN } from './config.js?v=202612041000';
+import * as C from './config.js?v=202612041000';
 
 // 01.11. Neue Optik (Nutzer: „voll geschmückt am Tag nur noch Pixelbrei"): Lichterketten tagsüber aus,
 // Hintergrund im Dunst, Bodenschatten und Kontur für die Garten-Deko. Seit 01.11. Standard; ?optik=alt zeigt
@@ -1865,14 +1865,31 @@ function rodelkinder(c, G, t, w) {
 // ---------------------------------------------------------------------------
 // Von der Eisbahn (10.10.)
 // ---------------------------------------------------------------------------
-/** Kleiner Pinguin mit Mütze auf dem Gehweg, wackelt ab und zu. */
-function pinguin(c, x, fuss, t) {
-  const w = Math.floor(t * 1.5) % 4 === 0 ? (Math.floor(t * 8) % 2 ? 1 : -1) : 0;
+/**
+ * Kleiner Pinguin mit Mütze auf dem Gehweg (Eisbahn-Deko).
+ * 04.12. (Nutzerwunsch): steht ruhig statt zu zappeln und watschelt ab und zu ein Stück hin und her -
+ * ein fester Rundgang über `t` (33 s), beim Laufen kippt er im Schrittwechsel einen Pixel zur Seite,
+ * hebt abwechselnd die Füße und schaut in Laufrichtung. Im Stehen nur selten ein kurzes Kopfnicken.
+ */
+const PINGUIN_WEG = [[8, 0, 0], [3.5, 0, 7], [5, 7, 7], [7, 7, -7], [6, -7, -7], [3.5, -7, 0]];   // [Dauer s, von dx, nach dx]
+const PINGUIN_RUNDE = PINGUIN_WEG.reduce((s, w) => s + w[0], 0);
+function pinguin(c, x0, fuss, t) {
+  let k = t % PINGUIN_RUNDE, dx = 0, laeuft = false, rechts = true;
+  for (const [d, a, b] of PINGUIN_WEG) {
+    if (k > d) { k -= d; continue; }
+    dx = a + (b - a) * (k / d); laeuft = a !== b; rechts = b >= a; break;
+  }
+  const x = Math.round(x0 + dx);
+  const schritt = laeuft ? Math.floor(t * 3) % 2 : 0;          // etwa drei Schritte je Sekunde
+  const w = laeuft ? (schritt ? 1 : 0) : 0;                    // Watscheln: Körper einen Pixel zur Seite
+  const blick = laeuft ? (rechts ? 1 : -1) : 0;               // Schnabel und Augen in Laufrichtung
+  const nick = !laeuft && Math.floor(t * 0.5) % 7 === 0 && (t % 2) < 0.3 ? 1 : 0;   // selten kurz nicken
   r(c, x - 2 + w, fuss - 8, 5, 8, '#2a2a34'); r(c, x - 1 + w, fuss - 6, 3, 5, '#f4f4f4');
-  p(c, x - 1 + w, fuss - 7, '#ffffff'); p(c, x + 1 + w, fuss - 7, '#ffffff'); p(c, x - 1 + w, fuss - 7, '#1a1a1a');
-  r(c, x + w, fuss - 6, 1, 1, '#e8a020');
-  r(c, x - 2 + w, fuss - 10, 5, 2, '#d83a3a'); p(c, x + 2 + w, fuss - 11, '#ffffff');
-  r(c, x - 2, fuss, 2, 1, '#e8a020'); r(c, x + 1, fuss, 2, 1, '#e8a020');
+  p(c, x - 1 + w + blick, fuss - 7 + nick, '#1a1a1a'); p(c, x + 1 + w + blick, fuss - 7 + nick, '#1a1a1a');
+  r(c, x + w + blick, fuss - 6 + nick, 1, 1, '#e8a020');
+  r(c, x - 2 + w, fuss - 10, 5, 2, '#d83a3a'); p(c, x + 2 + w - (blick < 0 ? 4 : 0), fuss - 11, '#ffffff');
+  // Füße: beim Laufen wird abwechselnd einer gehoben
+  r(c, x - 2, fuss - (laeuft && schritt ? 1 : 0), 2, 1, '#e8a020'); r(c, x + 1, fuss - (laeuft && !schritt ? 1 : 0), 2, 1, '#e8a020');
 }
 /** Nachts zieht etwa alle sechs Sekunden eine Sternschnuppe über den Himmel. */
 function sternschnuppen(c, G, t) {
@@ -2605,7 +2622,7 @@ const ORTE = {
   girlande: [152, -37], zuckerstangen: [36, -28], standlicht: [152, -35], schild: [152, -54],
   musik: [134, -28], heizpilz: [127, -30], baenke: [152, -20], stand: [152, -50],
   strassenlaterne: [163, -70], zaun_girlande: [60, -17], schornstein: [102, -80], festbeleuchtung: [80, -80], holz: [117, -30], tuer: [80, -34], zaun: [60, -16], kamin: [56, -50],
-  laternen: [80, -24], auf_geschenke: [18, -26], auf_lebkuchenmann: [28, -26], auf_rodel: [62, -32], auf_engel: [60, -98], h_kugel: [7, -24], h_flamingo: [119, -16], h_orgel: [169, -12], h_hahn: [52, -110], l_hasen: [56, -21], l_eich: [42, -82], l_reh: [22, -25], h_polar: [90, -120], m_rad: [22, -62], m_stern: [147, -77], m_fenster: [80, -52], m_herzen: [152, -34], m_kutsche: [90, 4], f_eisenbahn: [90, 4], c_kugeln: [128, -90], c_dachbaum: [92, -100], c_wald: [170, -60], s_kinder: [60, -10], s_hang: [168, -70], g_vorrat: [12, -4], g_lauscher: [36, -44], e_pinguin: [97, -8], e_schnuppen: [100, -130], farbe_weiss: [80, -50], farbe_rot: [80, -50], farbe_lebkuchen: [80, -50], farbe_eis: [80, -50], farbe_chalet: [80, -50],
+  laternen: [80, -24], auf_geschenke: [18, -26], auf_lebkuchenmann: [28, -26], auf_rodel: [62, -32], auf_engel: [60, -98], h_kugel: [7, -24], h_flamingo: [119, -16], h_orgel: [169, -12], h_hahn: [52, -110], l_hasen: [56, -21], l_eich: [42, -82], l_reh: [22, -25], h_polar: [90, -120], m_rad: [22, -62], m_stern: [147, -77], m_fenster: [80, -52], m_herzen: [152, -34], m_kutsche: [90, 4], f_eisenbahn: [90, 4], c_kugeln: [128, -90], c_dachbaum: [92, -100], c_wald: [170, -60], s_kinder: [60, -10], s_hang: [168, -70], g_vorrat: [12, -4], g_lauscher: [36, -44], e_pinguin: [97, -16], e_schnuppen: [100, -130], farbe_weiss: [80, -50], farbe_rot: [80, -50], farbe_lebkuchen: [80, -50], farbe_eis: [80, -50], farbe_chalet: [80, -50],
 };
 export function ortVon(id) { const o = ORTE[id]; return o ? { x: o[0], y: o[1] } : null; }
 const funken = [];
@@ -2904,7 +2921,9 @@ export function zeichneWelt(c, G, t, dt, opts = {}) {
   // dem Gehweg, dann kurz bei GW-13 im Vorgarten - auf Wunsch 2 px tiefer.
   if (S.zeigt('l_hasen')) hasenfamilie(e, 50, GW - 11, t);
   if (S.zeigt('l_reh')) gartenReh(e, 22, GW - 11, t);
-  if (S.zeigt('e_pinguin')) pinguin(e, 97, GW - 1, t);
+  // 04.12. (gemeldet: stand vor den Gästen, wurde aber von ihnen übermalt): Füße bei GW-9 statt GW-1 -
+  // also HINTER der Laufspur der Gäste (Füße bei GW-3), wie Hasen und Reh am Gehwegrand
+  if (S.zeigt('e_pinguin')) pinguin(e, 97, GW - 9, t);
   // Vor dem Stand (sonst verdeckt er sie): Flamingo vor dem Schlitten, Drehorgel rechts.
   // Garten rechts der Tür (09.10. neu verteilt, vorher standen Laterne und
   // Nussknacker auf demselben Pixel, Flamingo mitten im Lichter-Rentier)
