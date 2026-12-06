@@ -5,32 +5,32 @@
  * Text steht im DOM, nicht im Canvas: Im hochskalierten 180-px-Bild
  * wäre er Matsch, und Tippziele müssen groß sein.
  */
-import * as C from './config.js?v=202612041000';
-import * as S from './spiel.js?v=202612041000';
-import * as Z from './zeit.js?v=202612041000';
-import * as T from './ton.js?v=202612041000';
-import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612041000';
-import { schriftBild, kannSchrift } from './schrift.js?v=202612041000';
-import { zielHaus } from './fein.js?v=202612041000';
-import * as AN from './ansicht.js?v=202612041000';
-import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612041000';
-import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612041000';
-import * as A from './auftraege.js?v=202612041000';
-import * as E from './erfolge.js?v=202612041000';
-import * as ZL from './ziele.js?v=202612041000';
-import * as Zaehler from './zaehler.js?v=202612041000';
-import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H } from './wand.js?v=202612041000';
-import * as KA from './karte.js?v=202612041000';
-import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612041000';
-import { barbaraZweig, barbaraGross } from './szene.js?v=202612041000';
-import * as SW from './schneeball.js?v=202612041000';
-import * as LI from './lichtung.js?v=202612041000';
-import * as MH from './minihud.js?v=202612041000';
-import * as CB from './christbaum.js?v=202612041000';
-import * as SB from './schlitten.js?v=202612041000';
-import * as EB from './schlittschuh.js?v=202612041000';
-import * as BS from './backstube.js?v=202612041000';
-import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612041000';
+import * as C from './config.js?v=202612061100';
+import * as S from './spiel.js?v=202612061100';
+import * as Z from './zeit.js?v=202612061100';
+import * as T from './ton.js?v=202612061100';
+import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612061100';
+import { schriftBild, kannSchrift } from './schrift.js?v=202612061100';
+import { zielHaus } from './fein.js?v=202612061100';
+import * as AN from './ansicht.js?v=202612061100';
+import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612061100';
+import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612061100';
+import * as A from './auftraege.js?v=202612061100';
+import * as E from './erfolge.js?v=202612061100';
+import * as ZL from './ziele.js?v=202612061100';
+import * as Zaehler from './zaehler.js?v=202612061100';
+import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H } from './wand.js?v=202612061100';
+import * as KA from './karte.js?v=202612061100';
+import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612061100';
+import { barbaraZweig, barbaraGross } from './szene.js?v=202612061100';
+import * as SW from './schneeball.js?v=202612061100';
+import * as LI from './lichtung.js?v=202612061100';
+import * as MH from './minihud.js?v=202612061100';
+import * as CB from './christbaum.js?v=202612061100';
+import * as SB from './schlitten.js?v=202612061100';
+import * as EB from './schlittschuh.js?v=202612061100';
+import * as BS from './backstube.js?v=202612061100';
+import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612061100';
 
 const $ = (s) => document.querySelector(s);
 /** Für Nutzertext in HTML: <, >, & und Anführungszeichen entschärfen. */
@@ -878,7 +878,7 @@ const _dank = document.createElement('canvas');
 const dankBilder = new Map();
 for (const name of C.DANK_BILDER) {
   const img = new Image();
-  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612041000`;
+  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612061100`;
   dankBilder.set(name.toLowerCase(), img);
 }
 function eigenesDankesbild(kind) {
@@ -1193,7 +1193,7 @@ function zeigeVariante(platz, text = '') {
   kaufZeigenT = setTimeout(() => b.classList.remove('kurz-weg'), 2000);
 }
 /** Das Haus angetippt: „Haus schmücken" (der Bereich Mein Haus). */
-export function oeffneMeinHaus() { oeffneLaden(null, null, 'haus'); }
+export function oeffneMeinHaus() { S.lauf.hausGeoeffnet = true; oeffneLaden(null, null, 'haus'); }   // 06.12.: für den Varianten-Tipp
 /** Was man geschenkt bekommen hat: Türchen im Kalender und schwere Aufträge. */
 function geschenke() {
   return [...Object.values(C.KALENDER_DEKO), ...C.AUFTRAG_DEKO, ...C.HAENDLER_DEKO, ...C.LICHTUNG_DEKO, ...C.MARKT_DEKO, ...C.BAUM_DEKO, ...C.BERG_DEKO, ...C.EIS_DEKO, ...C.SCHNEE_DEKO, ...C.SPECIAL_DEKO, ...C.FINALE_DEKO].filter((d) => S.st.kalDeko[d.id]);
@@ -2761,7 +2761,7 @@ export function oeffneMenue() {
   // Schild war dort zu klein); die Sterne stehen im Menükopf nicht mehr - die zeigt ohnehin die Kopfzeile
   // 05.11.: daneben die Andenken-Sterne (einer je Jahr, das man bis Silvester gespielt hat)
   const an = S.st.andenken || 0;
-  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612041000" alt="Punsch & Lichterglanz">`;
+  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612061100" alt="Punsch & Lichterglanz">`;
   $('#blattTabs').classList.add('versteckt');
   const liste = $('#blattInhalt');
   liste.innerHTML = '';
@@ -3094,7 +3094,7 @@ function werkstatt() {
 // ---------------------------------------------------------------------------
 export function frageName(umbenennen = false, danach) {
   fenster(umbenennen ? 'Haus umbenennen' : 'Willkommen!', `
-    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612041000" alt="Punsch & Lichterglanz">
+    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612061100" alt="Punsch & Lichterglanz">
     <p>Der Herbst ist grau, das Haus ist kahl - und bis Weihnachten soll es das schönste im Dorf sein.</p>`}
     <label>Wie soll dein Haus heißen?<br><input type="text" id="hausName" maxlength="28" placeholder="z. B. Haus Schneeflocke" value="${esc(S.st.name || '')}"></label>`,
   [{ text: umbenennen ? 'Speichern' : 'Los geht’s', aktion: (box) => {

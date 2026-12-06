@@ -23,14 +23,14 @@
  * seit 30.09. JEDE Blase. Die Handlungsschritte der Einführung („tippe auf
  * die Gläser") lassen das Spiel laufen; der Gast wartet dort ohnehin geduldig.
  */
-import * as C from './config.js?v=202612041000';
-import * as S from './spiel.js?v=202612041000';
-import * as A from './auftraege.js?v=202612041000';
-import * as E from './erfolge.js?v=202612041000';
-import * as Z from './ziele.js?v=202612041000';
-import * as ZE from './zeit.js?v=202612041000';
-import * as KA from './karte.js?v=202612041000';
-import { zellePos } from './tresen.js?v=202612041000';
+import * as C from './config.js?v=202612061100';
+import * as S from './spiel.js?v=202612061100';
+import * as A from './auftraege.js?v=202612061100';
+import * as E from './erfolge.js?v=202612061100';
+import * as Z from './ziele.js?v=202612061100';
+import * as ZE from './zeit.js?v=202612061100';
+import * as KA from './karte.js?v=202612061100';
+import { zellePos } from './tresen.js?v=202612061100';
 
 const tipp = document.getElementById('tipp');
 const zeiger = document.getElementById('zeiger');
@@ -326,7 +326,22 @@ const HINWEISE = [
   { id: 'kalender', ruhig: true, wann: () => S.offeneTueren() > 0 && (S.vorfreudeBereit() || !!S.st.tipps.kalender_auf),
     text: () => S.vorfreudeBereit() ? 'Im Kalender wartet ein Vorfreude-Päckchen auf dich!' : 'Im Adventskalender wartet ein Türchen auf dich!',
     ziel: kalenderZiel, dauer: 6 },
+  // 06.12. (Nutzerwunsch: „die Leute checken nicht, dass es Varianten gibt“): einmal ein Tipp vom Wichtel - ab dem
+  // 8.12. (Spieldatum) für alle, die schon mindestens 3 Spieltage dabei sind, ein Teil mit Varianten haben, aber noch keine Variante.
+  { id: 'varianten_tipp', wann: () => Z.fertig() && variantenTippDran(),
+    info: () => `Tipp von einem deiner Wichtel: Viele deiner Deko-Teile gibt es noch in zwei anderen Varianten! Tippe oben links auf HAUS und dann bei einem Teil auf den kleinen Pfeil ▾ - dort siehst du die Varianten, kannst sie kaufen und jederzeit wechseln. Jede Variante bringt ♥ +${C.VARIANTE_HERZEN}.`,
+    text: () => 'Tippe auf HAUS und schau bei deinen Teilen rein.',
+    ziel: () => domZiel('#btnHaus', { x: 14, y: 30 }), fertig: () => !!S.lauf.hausGeoeffnet },
 ];
+/** 06.12.: Wann der Varianten-Tipp dran ist (siehe Hinweis `varianten_tipp`). */
+function variantenTippDran() {
+  const tag = S.spieltag();
+  if (tag >= 90) return false;   // alter Stand ohne Starttag
+  if (!(tag >= 3 && ZE.dezemberTag() >= 8 && ZE.dezemberTag() < 38)) return false;
+  const plaetze = Object.keys(C.VARIANTEN).filter((pl) => S.hat(pl));
+  if (!plaetze.length) return false;
+  return !Object.keys(C.VARIANTEN).some((pl) => S.hatVariante(pl, 1) || S.hatVariante(pl, 2));
+}
 
 /** Frei, bezahlbar und noch nicht gekauft - dann lohnt die Führung. */
 function kannKaufen(id) {
@@ -507,7 +522,11 @@ function zeige(z) {
     tipp.style.setProperty('--pfeil-x', `calc(var(--px) * ${px - 12})`);
   } else {
     const zl = document.getElementById('ziel');
-    tipp.style.top = document.getElementById('huelle').classList.contains('mit-ziel') ? `${zl.offsetTop + zl.offsetHeight + 8}px` : 'calc(var(--px) * 24)';
+    const pxw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || 2;
+    let obenPx = document.getElementById('huelle').classList.contains('mit-ziel') ? zl.offsetTop + zl.offsetHeight + 8 : 24 * pxw;
+    // 06.12. (Varianten-Tipp): Liegt das Ziel selbst oben (Knopf HAUS), steht die Blase darunter - sonst verdeckte sie Knopf und Zeiger
+    if (z.ziel) obenPx = Math.max(obenPx, (z.ziel.y + 18) * pxw);
+    tipp.style.top = `${Math.round(obenPx)}px`;
     tipp.style.bottom = '';
     tipp.dataset.pfeil = '';
     // Läuft gerade eine Einblendung oben, rutscht sie unter die Blase
