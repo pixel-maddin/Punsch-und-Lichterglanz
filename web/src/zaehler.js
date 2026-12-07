@@ -7,12 +7,13 @@
  *     auch die Rückkehr in die offene App nach mindestens einer Stunde,
  *   - Ereignisse: ein neues Spiel (mit Spielmodus), „Startziele geschafft",
  *     Dranbleiben (Spieltag 2/3/5/7/14/21 und Heiligabend erreicht, je einmal) und
- *     jede beendete Minispielrunde (welches Spiel) - die beiden seit 26.11. abends.
+ *     jede beendete Minispielrunde (welches Spiel) - die beiden seit 26.11. abends -
+ *     und seit 07.12. `heute-gespielt` (je Gerät einmal am Tag).
  * Gesendet wird ein einfacher Bildaufruf (kein fremdes Skript). Nur auf der echten
  * Seite (github.io), nie lokal. Offline schlägt der Aufruf still fehl - das Spiel
  * merkt davon nichts. Steht so auch auf datenschutz.html („Besucherzählung").
  */
-import { ZAEHLER } from './config.js?v=202612071200';
+import { ZAEHLER } from './config.js?v=202612071300';
 
 const AKTIV = !!ZAEHLER && typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname);
 
@@ -46,6 +47,16 @@ export function ereignis(name, titel = name) { sende(name, titel, true); }
 // Dranbleiben (26.11., Nutzerwunsch): Wie viele spielen am 2., 3., 5. … Tag noch? Je Gerät und
 // Meilenstein EINMAL (gemerkt in st.gezaehlt). Wer Tage überspringt, meldet alle erreichten auf einmal.
 const TAGE = [2, 3, 5, 7, 14, 21];
+/**
+ * 07.12. (Nutzerwunsch: „wie viele spielen am Tag?“): Jedes Gerät meldet EINMAL je Spieltag `heute-gespielt`.
+ * Im Dashboard ist dessen Tageswert dann die Zahl der Geräte, die an dem Tag gespielt haben (Visits
+ * zählen dagegen jede Öffnung nach 8 h neu). Gemerkt in st.gezaehltTag (Tagesschlüssel der Spieluhr).
+ */
+export function heuteGespielt(st, tagSchluessel) {
+  if (!st || !st.intro || st.gezaehltTag === tagSchluessel) return;
+  st.gezaehltTag = tagSchluessel;
+  ereignis('heute-gespielt', 'Heute gespielt');
+}
 /** `tag` = Spieltag ab 1 (erster Tag = 1), `heiligabend` = Spieldatum zwischen 24.12. und 6.1. */
 export function dranbleiben(st, tag, heiligabend) {
   if (!st || !st.intro || !(tag >= 1) || tag > 90) return;   // > 90: alter Stand ohne Starttag
