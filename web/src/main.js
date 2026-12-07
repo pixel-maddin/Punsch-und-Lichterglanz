@@ -4,26 +4,26 @@
  *
  * Testweg: window.__spiel (siehe unten).
  */
-import * as C from './config.js?v=202612071100';
-import * as S from './spiel.js?v=202612071100';
-import * as Z from './zeit.js?v=202612071100';
-import * as T from './ton.js?v=202612071100';
-import * as LI from './lichtung.js?v=202612071100';
-import * as CB from './christbaum.js?v=202612071100';
-import * as KA from './karte.js?v=202612071100';
-import * as SB from './schlitten.js?v=202612071100';
-import * as EB from './schlittschuh.js?v=202612071100';
-import * as BS from './backstube.js?v=202612071100';
-import * as UI from './ui.js?v=202612071100';
-import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612071100';
-import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612071100';
-import * as Kacheln from './kacheln.js?v=202612071100';
-import * as Lernen from './lernen.js?v=202612071100';
-import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612071100';
-import * as A from './auftraege.js?v=202612071100';
-import * as E from './erfolge.js?v=202612071100';
-import * as ZL from './ziele.js?v=202612071100';
-import * as Zaehler from './zaehler.js?v=202612071100';
+import * as C from './config.js?v=202612071200';
+import * as S from './spiel.js?v=202612071200';
+import * as Z from './zeit.js?v=202612071200';
+import * as T from './ton.js?v=202612071200';
+import * as LI from './lichtung.js?v=202612071200';
+import * as CB from './christbaum.js?v=202612071200';
+import * as KA from './karte.js?v=202612071200';
+import * as SB from './schlitten.js?v=202612071200';
+import * as EB from './schlittschuh.js?v=202612071200';
+import * as BS from './backstube.js?v=202612071200';
+import * as UI from './ui.js?v=202612071200';
+import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612071200';
+import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612071200';
+import * as Kacheln from './kacheln.js?v=202612071200';
+import * as Lernen from './lernen.js?v=202612071200';
+import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612071200';
+import * as A from './auftraege.js?v=202612071200';
+import * as E from './erfolge.js?v=202612071200';
+import * as ZL from './ziele.js?v=202612071200';
+import * as Zaehler from './zaehler.js?v=202612071200';
 
 const cv = document.getElementById('cv');
 const c = cv.getContext('2d');
@@ -344,9 +344,14 @@ function fensterTakt() {
   warOffen = offen;
 }
 /** Darf jetzt ein nicht angefordertes Fenster aufgehen? */
-/** 07.12.: Dankesfenster fällig? Ab dem 25.12. (Spieldatum), wer die Startziele hat und schon 2 Tage dabei ist. */
+/**
+ * 07.12.: Dankesfenster fällig? Ab dem 25.12. (Spieldatum), wer die Startziele hat und schon 2 Tage dabei ist -
+ * aber nicht im selben Besuch wie die Weihnachtsfenster (frühestens eine Stunde danach, `st.festFensterZeit`)
+ * und nicht, wer schon ins Feedback-Formular gegangen ist (`st.feedbackOffen`, z. B. aus dem Rückblick).
+ */
 const dankeFaellig = () => !S.DEMO && S.st.intro && S.startzieleFertig() && S.spieltag() >= 2
-  && Z.dezemberTag() >= 25 && S.st.dankeSaison !== Z.saison();
+  && Z.dezemberTag() >= 25 && S.st.dankeSaison !== Z.saison() && !S.st.feedbackOffen
+  && Date.now() - (S.st.festFensterZeit || 0) > 3600 * 1000;
 const fensterFrei = () => !UI.fensterOffen() && !UI.panelOffen() && !Lernen.pausiert()
   && (welleZahl < WELLE_MAX || Date.now() - zuletztOffen > WELLE_PAUSE);
 /** Das nächste Ankommen-Fenster. `kette` = direkt nach dem vorigen (dann nur, solange die Welle nicht voll ist). */

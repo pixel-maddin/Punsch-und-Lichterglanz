@@ -4,15 +4,15 @@
  *
  * Die Bilder sind 180 x 100 Pixel (seit 11.10., vorher 90 x 50).
  */
-import * as C from './config.js?v=202612071100';
-import * as S from './spiel.js?v=202612071100';
-import * as T from './ton.js?v=202612071100';
-import * as Z from './zeit.js?v=202612071100';
-import { r, p, figurKlein, neueFarben, textBreite } from './pixel.js?v=202612071100';
-import { verlauf, sterne, mond, schneeBoden, schneefall, tanne, stern, haus, laterne, kette, licht, leuchten, neueLichter, hash, BUNT, feinBreite, feinGroesse, schrift } from './fein.js?v=202612071100';
-import { schriftBild } from './schrift.js?v=202612071100';
-import { fenster, karte } from './ui.js?v=202612071100';
-import { zeichneWelt } from './szene.js?v=202612071100';
+import * as C from './config.js?v=202612071200';
+import * as S from './spiel.js?v=202612071200';
+import * as T from './ton.js?v=202612071200';
+import * as Z from './zeit.js?v=202612071200';
+import { r, p, figurKlein, neueFarben, textBreite } from './pixel.js?v=202612071200';
+import { verlauf, sterne, mond, schneeBoden, schneefall, tanne, stern, haus, laterne, kette, licht, leuchten, neueLichter, hash, BUNT, feinBreite, feinGroesse, schrift } from './fein.js?v=202612071200';
+import { schriftBild } from './schrift.js?v=202612071200';
+import { fenster, karte, formularOeffnen } from './ui.js?v=202612071200';
+import { zeichneWelt } from './szene.js?v=202612071200';
 
 // Seit 11.10. in doppelter Auflösung (180 x 100) mit den Bausteinen aus
 // fein.js - vorher 90 x 50 und im Fenster „zu grob pixelig".
@@ -273,7 +273,10 @@ export const BILDER = {
  * Heiligabend (10.10.): das Finale. Erst das Bild mit Glocken, dann der
  * Rückblick auf den Advent, von dort die Festtagskarte.
  */
+// 07.12.: Wann zuletzt ein großes Weihnachtsfenster kam - das Dankesfenster wartet danach eine Stunde (main.js)
+const festFenster = () => { S.st.festFensterZeit = Date.now(); };
 export function zeigeHeiligabend(danach) {
+  festFenster();
   S.heiligabendGesehen();   // gleich merken - sonst käme es nach jedem Wegklicken wieder
   T.jingle();
   T.spiele('spezial');
@@ -309,13 +312,18 @@ export function zeigeRueckblick(danach) {
   if (r0.voegel) zeilen.push(['Vogelarten am Futterhaus', `${z(r0.voegel)} von ${C.VOEGEL.length}`]);
   if (r0.schneemann) zeilen.push(['Eigener Schneemann', r0.schneemann >= C.SCHNEEMANN_STUFEN ? 'fertig gebaut' : `${r0.schneemann} von ${C.SCHNEEMANN_STUFEN} Stufen`]);
   if (r0.schneekatze) zeilen.push(['Schneekatze auf dem Dach', r0.schneekatze >= C.SCHNEEMANN_STUFEN ? 'fertig gebaut' : `${r0.schneekatze} von ${C.SCHNEEMANN_STUFEN} Stufen`]);
-  fenster(`Der Advent von ${S.st.name || 'deinem Haus'}`, `
+  festFenster();
+  // 07.12. (Nutzerwunsch): Feedback-Bitte schon hier - wer nach Heiligabend aufhört, sieht das Dankesfenster nie
+  const box = fenster(`Der Advent von ${S.st.name || 'deinem Haus'}`, `
     <div class="statistik rueckblick">${zeilen.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-    <p class="klein">Danke fürs Mitfeiern - frohe Weihnachten!</p>`,
+    <p class="klein">Danke fürs Mitfeiern - frohe Weihnachten!</p>
+    ${C.FEEDBACK.url ? '<p class="klein">Wie hat dir das Spiel gefallen? Ich freue mich über ein <a href="#" class="feedback-link">kurzes Feedback</a>. 🙂</p>' : ''}`,
   [
     { text: 'Festtagskarte', aktion: () => { setTimeout(() => karte('heilig', false, 'Frohe Weihnachten!'), 60); } },
     { text: 'Schließen', neben: true, aktion: () => { if (danach) setTimeout(danach, 60); } },
   ]);
+  const fb = box && box.querySelector('.feedback-link');
+  if (fb) fb.onclick = (e) => { e.preventDefault(); formularOeffnen(); };
 }
 
 export function zeigeAdvent(n, danach) {
@@ -448,6 +456,7 @@ function abdunkeln(sofort) { const m = document.querySelector('#modal'); m.class
  * Einmal je Saison. Kündigt das Finale (16-22 Uhr) an.
  */
 export function zeigeWeihnachtsmorgen(danach) {
+  festFenster();
   S.weihnachtMorgenGesehen();
   T.weihnachtsMusik();
   T.spiele('glocken');

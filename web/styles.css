@@ -1904,3 +1904,6 @@ ul.ziel li img.psym { margin-right: calc(var(--px) * 1.5); vertical-align: calc(
 .credits-autor { text-align: center; margin: 0 0 calc(var(--px) * 3); padding-bottom: calc(var(--px) * 2.5); border-bottom: 1px dashed var(--text3); line-height: 1.5; }
 .credits-autor b { font-size: 1.15em; }
 .credits-autor a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* 07.12.: Feedback-Link im Rückblick wie die Links in den Credits */
+#modal .feedback-link { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; }
