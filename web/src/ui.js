@@ -5,32 +5,32 @@
  * Text steht im DOM, nicht im Canvas: Im hochskalierten 180-px-Bild
  * wäre er Matsch, und Tippziele müssen groß sein.
  */
-import * as C from './config.js?v=202612071000';
-import * as S from './spiel.js?v=202612071000';
-import * as Z from './zeit.js?v=202612071000';
-import * as T from './ton.js?v=202612071000';
-import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612071000';
-import { schriftBild, kannSchrift } from './schrift.js?v=202612071000';
-import { zielHaus } from './fein.js?v=202612071000';
-import * as AN from './ansicht.js?v=202612071000';
-import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612071000';
-import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612071000';
-import * as A from './auftraege.js?v=202612071000';
-import * as E from './erfolge.js?v=202612071000';
-import * as ZL from './ziele.js?v=202612071000';
-import * as Zaehler from './zaehler.js?v=202612071000';
-import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H } from './wand.js?v=202612071000';
-import * as KA from './karte.js?v=202612071000';
-import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612071000';
-import { barbaraZweig, barbaraGross } from './szene.js?v=202612071000';
-import * as SW from './schneeball.js?v=202612071000';
-import * as LI from './lichtung.js?v=202612071000';
-import * as MH from './minihud.js?v=202612071000';
-import * as CB from './christbaum.js?v=202612071000';
-import * as SB from './schlitten.js?v=202612071000';
-import * as EB from './schlittschuh.js?v=202612071000';
-import * as BS from './backstube.js?v=202612071000';
-import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612071000';
+import * as C from './config.js?v=202612071100';
+import * as S from './spiel.js?v=202612071100';
+import * as Z from './zeit.js?v=202612071100';
+import * as T from './ton.js?v=202612071100';
+import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612071100';
+import { schriftBild, kannSchrift } from './schrift.js?v=202612071100';
+import { zielHaus } from './fein.js?v=202612071100';
+import * as AN from './ansicht.js?v=202612071100';
+import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612071100';
+import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612071100';
+import * as A from './auftraege.js?v=202612071100';
+import * as E from './erfolge.js?v=202612071100';
+import * as ZL from './ziele.js?v=202612071100';
+import * as Zaehler from './zaehler.js?v=202612071100';
+import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H } from './wand.js?v=202612071100';
+import * as KA from './karte.js?v=202612071100';
+import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612071100';
+import { barbaraZweig, barbaraGross } from './szene.js?v=202612071100';
+import * as SW from './schneeball.js?v=202612071100';
+import * as LI from './lichtung.js?v=202612071100';
+import * as MH from './minihud.js?v=202612071100';
+import * as CB from './christbaum.js?v=202612071100';
+import * as SB from './schlitten.js?v=202612071100';
+import * as EB from './schlittschuh.js?v=202612071100';
+import * as BS from './backstube.js?v=202612071100';
+import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612071100';
 
 const $ = (s) => document.querySelector(s);
 /** Für Nutzertext in HTML: <, >, & und Anführungszeichen entschärfen. */
@@ -878,7 +878,7 @@ const _dank = document.createElement('canvas');
 const dankBilder = new Map();
 for (const name of C.DANK_BILDER) {
   const img = new Image();
-  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612071000`;
+  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612071100`;
   dankBilder.set(name.toLowerCase(), img);
 }
 function eigenesDankesbild(kind) {
@@ -2737,13 +2737,28 @@ function zeigeFeedback() {
     <p>Danke für dein Feedback! Was ist dir aufgefallen - ein Fehler, etwas Unklares, eine Idee? Schreib es einfach rein.</p>
     <p class="klein">Das Formular öffnet sich in einem neuen Fenster (Google Formulare). Mitgeschickt wird nur diese Zeile, damit ich die Meldung einordnen kann - kein Name, kein Spielstand:</p>
     <p class="klein"><code>${esc(info)}</code></p>`, [
-    { text: 'Zum Formular', aktion: () => {
-      const u = new URL(C.FEEDBACK.url);
-      if (C.FEEDBACK.infoFeld) { u.searchParams.set('usp', 'pp_url'); u.searchParams.set(C.FEEDBACK.infoFeld, info); }
-      window.open(u.toString(), '_blank', 'noopener');
-    } },
+    { text: 'Zum Formular', aktion: () => formularOeffnen(info) },
     { text: 'Abbrechen', neben: true },
   ]);
+}
+/** Das Google-Formular in einem neuen Tab, mit der Spielinfo-Zeile vorausgefüllt. */
+function formularOeffnen(info = feedbackInfo()) {
+  const u = new URL(C.FEEDBACK.url);
+  if (C.FEEDBACK.infoFeld) { u.searchParams.set('usp', 'pp_url'); u.searchParams.set(C.FEEDBACK.infoFeld, info); }
+  window.open(u.toString(), '_blank', 'noopener');
+}
+/**
+ * 07.12. (Nutzerwunsch): Ab dem 25.12. einmal je Saison kurz nach dem Start ein Dank vom Macher - mit Bitte um
+ * Feedback (direkt ins Formular) und einem Augenzwinkern auf einen neuen Teil. Wann: `dankeFaellig()` in main.js.
+ */
+export function zeigeDanke() {
+  T.spiele('spezial');
+  fenster('Danke fürs Spielen!', `
+    <p>Ich hoffe, <b>Punsch &amp; Lichterglanz</b> hat dir gefallen und deine Vorweihnachtszeit ein kleines bisschen schöner gemacht. 🙂</p>
+    <p>Ich würde mich riesig über ein <b>kurzes Feedback</b> freuen: Was hat dir gefallen, was war doof, was hast du dir gewünscht? Das dauert nur eine Minute.</p>
+    <p class="klein">Und psst: Vielleicht gibt es nächstes Weihnachten einen neuen Teil … ;)</p>
+    <p class="klein">- Pixelmaddin</p>`,
+  C.FEEDBACK.url ? [{ text: 'Später', neben: true }, { text: 'Feedback geben', aktion: () => formularOeffnen() }] : [{ text: 'Schließen' }]);
 }
 
 /** Emoji zum Wetter gerade (28.10.): Schneefall/Regen von jetzt vor der Lage des Tages, sonst Sonne bzw. Mond. */
@@ -2761,7 +2776,7 @@ export function oeffneMenue() {
   // Schild war dort zu klein); die Sterne stehen im Menükopf nicht mehr - die zeigt ohnehin die Kopfzeile
   // 05.11.: daneben die Andenken-Sterne (einer je Jahr, das man bis Silvester gespielt hat)
   const an = S.st.andenken || 0;
-  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612071000" alt="Punsch & Lichterglanz">`;
+  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612071100" alt="Punsch & Lichterglanz">`;
   $('#blattTabs').classList.add('versteckt');
   const liste = $('#blattInhalt');
   liste.innerHTML = '';
@@ -3094,7 +3109,7 @@ function werkstatt() {
 // ---------------------------------------------------------------------------
 export function frageName(umbenennen = false, danach) {
   fenster(umbenennen ? 'Haus umbenennen' : 'Willkommen!', `
-    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612071000" alt="Punsch & Lichterglanz">
+    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612071100" alt="Punsch & Lichterglanz">
     <p>Der Herbst ist grau, das Haus ist kahl - und bis Weihnachten soll es das schönste im Dorf sein.</p>`}
     <label>Wie soll dein Haus heißen?<br><input type="text" id="hausName" maxlength="28" placeholder="z. B. Haus Schneeflocke" value="${esc(S.st.name || '')}"></label>`,
   [{ text: umbenennen ? 'Speichern' : 'Los geht’s', aktion: (box) => {

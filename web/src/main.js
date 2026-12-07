@@ -4,26 +4,26 @@
  *
  * Testweg: window.__spiel (siehe unten).
  */
-import * as C from './config.js?v=202612071000';
-import * as S from './spiel.js?v=202612071000';
-import * as Z from './zeit.js?v=202612071000';
-import * as T from './ton.js?v=202612071000';
-import * as LI from './lichtung.js?v=202612071000';
-import * as CB from './christbaum.js?v=202612071000';
-import * as KA from './karte.js?v=202612071000';
-import * as SB from './schlitten.js?v=202612071000';
-import * as EB from './schlittschuh.js?v=202612071000';
-import * as BS from './backstube.js?v=202612071000';
-import * as UI from './ui.js?v=202612071000';
-import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612071000';
-import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612071000';
-import * as Kacheln from './kacheln.js?v=202612071000';
-import * as Lernen from './lernen.js?v=202612071000';
-import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612071000';
-import * as A from './auftraege.js?v=202612071000';
-import * as E from './erfolge.js?v=202612071000';
-import * as ZL from './ziele.js?v=202612071000';
-import * as Zaehler from './zaehler.js?v=202612071000';
+import * as C from './config.js?v=202612071100';
+import * as S from './spiel.js?v=202612071100';
+import * as Z from './zeit.js?v=202612071100';
+import * as T from './ton.js?v=202612071100';
+import * as LI from './lichtung.js?v=202612071100';
+import * as CB from './christbaum.js?v=202612071100';
+import * as KA from './karte.js?v=202612071100';
+import * as SB from './schlitten.js?v=202612071100';
+import * as EB from './schlittschuh.js?v=202612071100';
+import * as BS from './backstube.js?v=202612071100';
+import * as UI from './ui.js?v=202612071100';
+import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612071100';
+import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612071100';
+import * as Kacheln from './kacheln.js?v=202612071100';
+import * as Lernen from './lernen.js?v=202612071100';
+import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612071100';
+import * as A from './auftraege.js?v=202612071100';
+import * as E from './erfolge.js?v=202612071100';
+import * as ZL from './ziele.js?v=202612071100';
+import * as Zaehler from './zaehler.js?v=202612071100';
 
 const cv = document.getElementById('cv');
 const c = cv.getContext('2d');
@@ -344,6 +344,9 @@ function fensterTakt() {
   warOffen = offen;
 }
 /** Darf jetzt ein nicht angefordertes Fenster aufgehen? */
+/** 07.12.: Dankesfenster fällig? Ab dem 25.12. (Spieldatum), wer die Startziele hat und schon 2 Tage dabei ist. */
+const dankeFaellig = () => !S.DEMO && S.st.intro && S.startzieleFertig() && S.spieltag() >= 2
+  && Z.dezemberTag() >= 25 && S.st.dankeSaison !== Z.saison();
 const fensterFrei = () => !UI.fensterOffen() && !UI.panelOffen() && !Lernen.pausiert()
   && (welleZahl < WELLE_MAX || Date.now() - zuletztOffen > WELLE_PAUSE);
 /** Das nächste Ankommen-Fenster. `kette` = direkt nach dem vorigen (dann nur, solange die Welle nicht voll ist). */
@@ -483,6 +486,8 @@ function sekundenTakt() {
   else if (S.st.stammNeu && S.st.stammNeu.length && fensterFrei() && !S.standZu()) { const f = S.naechstesStammFenster(); if (f) UI.zeigeStamm(f); S.speichere(); }
   // erst nach einer Minute im Spiel - beim Ankommen kommen Kiste, Wetter und Briefe zuerst
   else if (miniNeu.length && S.lauf.t > 60 && fensterFrei()) { UI.zeigeMiniNeu(miniNeu.shift()); S.speichere(); }
+  // 07.12.: ab dem 25.12. einmal je Saison der Dank mit Feedback-Bitte - kurz nach dem Start, nach allem vom Ankommen
+  else if (dankeFaellig() && S.lauf.t > 20 && !warteschlange.length && fensterFrei()) { S.st.dankeSaison = Z.saison(); S.speichere(); UI.zeigeDanke(); }
   fensterTakt();
   // Neu Freigeschaltetes: während der Startziele nur die NEU-Marken (sonst
   // kamen in den ersten Minuten ~15 Einblendungen), danach höchstens eine
