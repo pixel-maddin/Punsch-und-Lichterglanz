@@ -2,9 +2,9 @@
  * ton.js - Geräusche (synthetisiert) und die Musik.
  *
  * MUSIK (seit 27.10., Stücke seit 20.11. neu von Suno): drei Szenen mit je einer Wiedergabeliste, dazu ein Jingle.
- *   haus  - `haus-swing`, `haus-walzer`, `haus-jazz`, `musik-haus` zufällig ohne direkte Wiederholung, ab dem
- *           2. Advent auch `haus-dezember` (kommt beim ersten Mal in der Sitzung zuerst). 24.-26.12. abwechselnd
- *           `xmas` und eins davon.
+ *   haus  - `haus-swing`, `haus-walzer`, `haus-jazz`, `musik-haus` zufällig ohne direkte Wiederholung.
+ *           24.-26.12. abwechselnd `xmas` und eins davon. (`haus-dezember` ist seit 07.12. raus - Nutzer: „zu
+ *           walzermäßig“; die Datei liegt noch in web/audio/, wird aber nicht mehr gespielt.)
  *   karte - bis zum 1. Advent `karte-dorf`, `karte-werkstatt`, `musik-karte`; mit jedem Advent eins mehr
  *           (`karte-1..3`, 1. bis 3. Advent) - das neue kommt beim ersten Öffnen der Sitzung zuerst.
  *   mini  - `mini-winter`, `mini-cozy`, `mini-1`, `mini-2`, je Minispiel ein anderes, in Schleife.
@@ -21,15 +21,13 @@
  * GainNode funktioniert überall. (Dieselbe Falle wie im Rennspiel.)
  * Dateien müssen AAC sein - OPUS in einer .m4a spielt Safari/iOS nicht.
  */
-import * as Z from './zeit.js?v=202612061100';
+import * as Z from './zeit.js?v=202612071000';
 
 let ctx = null, fxGain = null, musikGain = null, busGain = null;
 let fxAn = true, musikStufe = 3;
 const MUSIK_MAX = 0.55;   // Gain bei Stufe 5 (die Dateien liegen bei -15 LUFS, recht laut)
-const url = (id) => `audio/${id}.m4a?v=202612061100`;
+const url = (id) => `audio/${id}.m4a?v=202612071000`;
 const HAUS = ['haus-swing', 'haus-walzer', 'haus-jazz', 'musik-haus'];   // 20.11.: die alten zwei wieder dazu
-const HAUS_DEZEMBER = 'haus-dezember';   // 20.11. (Nutzerwunsch): erst ab dem 2. Advent
-const HAUS_DEZEMBER_AB = 2;
 const XMAS = 'xmas';
 const KARTE = ['karte-dorf', 'karte-werkstatt', 'musik-karte'];
 const KARTE_ADVENT = ['karte-1', 'karte-2', 'karte-3'];   // kommen am 1., 2., 3. Advent dazu (20.11.: wieder als Staffel)
@@ -46,15 +44,13 @@ const zufall = (liste, nicht) => { const l = liste.filter((x) => x !== nicht); c
 // 29.10.: Am 24.12. erst ab 6 Uhr (dann kommt auch das Fenster „Frohe Weihnachten!")
 const xmasTage = () => { const d = Z.jetzt(), t = Z.dezemberTag(d); return (t === 24 && d.getHours() >= 6) || t === 25 || t === 26; };
 const karteListe = () => [...KARTE, ...KARTE_ADVENT.slice(0, Math.min(Z.adventKerzen(), KARTE_ADVENT.length))];
-const hausListe = () => (Z.adventKerzen() >= HAUS_DEZEMBER_AB ? [...HAUS, HAUS_DEZEMBER] : HAUS);
+const hausListe = () => HAUS;
 let miniZuletzt = null;
 /** Welches Stück kommt in dieser Szene als Nächstes? */
 function naechstes(name, jetzt) {
   if (name === 'haus') {
     const l = hausListe();
     if (xmasTage()) return jetzt === XMAS ? zufall(l) : XMAS;
-    // Das Dezember-Stück ist neu dabei: beim ersten Mal in der Sitzung kommt es zuerst
-    if (l.includes(HAUS_DEZEMBER) && !gehoert.has(HAUS_DEZEMBER)) return HAUS_DEZEMBER;
     return zufall(l, jetzt);
   }
   if (name === 'karte') {

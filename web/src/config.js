@@ -1228,7 +1228,6 @@ export const MUSIK_CREDITS = [
   { wo: 'Am Haus', stuecke: [
     { titel: 'Cozy Christmas Swing', suno: true },
     { titel: 'Winter Evening Waltz', suno: true },
-    { titel: 'Fairytale Winter Village (ab dem 2. Advent)', suno: true },
     { titel: 'Cozy Jazz Podcast Music with Christmas Bells', von: 'Denis-Pavlov-Music', seite: 'christmas-cozy-jazz-podcast-music-with-christmas-bells-248907' },
     { titel: 'Jazz Christmas New Year Eve Cozy Winter Vibes', von: 'Denis-Pavlov-Music', seite: 'traditional-jazz-jazz-christmas-new-year-eve-cozy-winter-vibes-449122' } ] },
   { wo: 'An den Weihnachtstagen', stuecke: [
