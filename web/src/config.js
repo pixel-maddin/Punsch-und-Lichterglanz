@@ -1264,8 +1264,9 @@ export const ENDSPIEL_ANTEIL = 0.8;   // 11.12. (Nutzerwunsch): 80 % statt 90 %
 // Bronze ≈ Bot „gut“ auf Normal, Silber ≈ Bot „perfekt“ auf Normal, Gold nur auf Schwer und fast fehlerfrei.
 export const MINI_MEDAILLEN = {
   // 11.12. (Nutzerwunsch): Gold überall noch 500 Punkte höher
-  lichtung: [2500, 3400, 5000], baum: [2000, 2400, 3500], back: [1800, 2700, 4000],
-  eis: [2400, 3600, 5500], berg: [2100, 2600, 3800], schnee: [2000, 2800, 4500],
+  // Christbaum und Schlittenberg danach wieder knapp unter den perfekten Bot auf Schwer (3.249 / 3.539), sonst unmöglich
+  lichtung: [2500, 3400, 5000], baum: [2000, 2400, 3200], back: [1800, 2700, 4000],
+  eis: [2400, 3600, 5500], berg: [2100, 2600, 3500], schnee: [2000, 2800, 4500],
 };
 export const MEDAILLEN = [
   { name: 'Bronze', f: '#c8884a', hell: '#e8b07a', dunkel: '#8a5a2a' },

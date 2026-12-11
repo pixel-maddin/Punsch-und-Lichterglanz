@@ -13,7 +13,7 @@
  * Seite (github.io), nie lokal. Offline schlägt der Aufruf still fehl - das Spiel
  * merkt davon nichts. Steht so auch auf datenschutz.html („Besucherzählung").
  */
-import { ZAEHLER } from './config.js?v=202612111100';
+import { ZAEHLER } from './config.js?v=202612111200';
 
 const AKTIV = !!ZAEHLER && typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname);
 
