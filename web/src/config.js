@@ -1256,15 +1256,16 @@ export const FEEDBACK = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSe54k8P
 // Fürs späte Spiel (11.12., Nutzerwunsch: „was für die, die schon alles gekauft haben")
 // ---------------------------------------------------------------------------
 // Ab welchem Anteil fertiger normaler Teile (zumZiel) das späte Spiel beginnt: Geschenke auf dem Markt, Lichterfest
-export const ENDSPIEL_ANTEIL = 0.9;
+export const ENDSPIEL_ANTEIL = 0.8;   // 11.12. (Nutzerwunsch): 80 % statt 90 %
 // Medaillen je Minispiel (Rekord, skalierte Punkte): Bronze, Silber, Gold - „recht schwer“ (Nutzer).
 // Gemessen 11.12. (Bot, je 6 Runden, Normal / Schwer): Lichtung gut 2.473 perfekt 3.441 / gut 3.295 perfekt 5.365 ·
 // Christbaum 1.993 2.417 / 2.204 3.249 · Backstube 1.662 2.685 / 2.403 4.035 · Eisbahn 1.814 3.998 / 2.752 6.519 ·
 // Schlittenberg 2.043 2.203 / 3.261 3.539 · Schneeball 1.959 2.504 / 3.475 4.921.
 // Bronze ≈ Bot „gut“ auf Normal, Silber ≈ Bot „perfekt“ auf Normal, Gold nur auf Schwer und fast fehlerfrei.
 export const MINI_MEDAILLEN = {
-  lichtung: [2500, 3400, 4500], baum: [2000, 2400, 3000], back: [1800, 2700, 3500],
-  eis: [2400, 3600, 5000], berg: [2100, 2600, 3300], schnee: [2000, 2800, 4000],
+  // 11.12. (Nutzerwunsch): Gold überall noch 500 Punkte höher
+  lichtung: [2500, 3400, 5000], baum: [2000, 2400, 3500], back: [1800, 2700, 4000],
+  eis: [2400, 3600, 5500], berg: [2100, 2600, 3800], schnee: [2000, 2800, 4500],
 };
 export const MEDAILLEN = [
   { name: 'Bronze', f: '#c8884a', hell: '#e8b07a', dunkel: '#8a5a2a' },

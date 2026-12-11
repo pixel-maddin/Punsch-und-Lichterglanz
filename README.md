@@ -161,7 +161,7 @@ Minispielen, alle Stammgast-Geschichten, Geschenke für alle Stammgäste, Lichte
 100 %), rechts je Minispiel eine **Medaille** - Bronze, Silber oder Gold für den
 Rekord. Die sind schwer: Gold gibt es nur auf „Schwer“ und fast ohne Fehler.
 
-**Fürs späte Spiel** (wenn fast alles gekauft ist): Auf dem **Weihnachtsmarkt** gibt es
+**Fürs späte Spiel** (ab etwa 80 % der Teile): Auf dem **Weihnachtsmarkt** gibt es
 **Geschenke für die Stammgäste** (teuer, je ♥ +6) - beim nächsten Besuch bedanken sie
 sich. Und im **Weihnachtsladen** steht das **Lichterfest im Dorf**: Mit Sternen-Spenden
 wird das Dorf in vier Stufen festlich (Kirche angestrahlt, Lichter am Kirchturm, ein
