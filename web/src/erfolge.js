@@ -8,8 +8,8 @@
  *
  * Besondere Gäste werden in den Texten nicht beim Namen genannt.
  */
-import * as C from './config.js?v=202612071300';
-import * as S from './spiel.js?v=202612071300';
+import * as C from './config.js?v=202612111000';
+import * as S from './spiel.js?v=202612111000';
 
 const stats = () => S.st.stats;
 const typ = (t) => (stats().typ || {})[t] || 0;
@@ -51,6 +51,26 @@ export const ERFOLGE = [
   { id: 'alles',       name: 'Das schönste Haus im Dorf', text: 'Kaufe 50 Dinge in den Geschäften - die ✦ Extras für Profis zählen nicht mit.', ziel: 50, wert: () => S.zumZiel().filter((a) => S.stufe(a.id) > 0).length },
 ];
 
+/**
+ * 11.12. (Nutzerwunsch): Bonus-Socken fürs Ehrenbrett unter dem Kaminzimmer - für alle, die wirklich alles machen.
+ * Sie zählen NICHT zu den 24 (Wand, Stufen, Finale bleiben gleich), gemerkt in st.erfolge wie die anderen.
+ */
+const MINI_DEKO = () => Object.values(C.MINISPIELE).flatMap((m) => m.deko || []);
+export const BONUS = [
+  { id: 'b_varianten', name: 'Variantenreich', text: 'Kaufe alle Varianten unter HAUS.',
+    ziel: Object.keys(C.VARIANTEN).length * 2, wert: () => Object.keys(C.VARIANTEN).reduce((n, pl) => n + (S.hatVariante(pl, 1) ? 1 : 0) + (S.hatVariante(pl, 2) ? 1 : 0), 0) },
+  { id: 'b_minideko', name: 'Minispiel-Meister', text: 'Spiel dir alle Deko-Stücke aus den Minispielen frei.',
+    ziel: MINI_DEKO().length, wert: () => MINI_DEKO().filter((d) => S.st.kalDeko[d.id]).length },
+  { id: 'b_medaillen', name: 'Medaillenregen', text: 'Hol dir in allen sechs Minispielen mindestens eine Silbermedaille.',
+    ziel: Object.keys(C.MINI_MEDAILLEN).length, wert: () => Object.keys(C.MINI_MEDAILLEN).filter((n) => S.miniMedaille(n) >= 2).length },
+  { id: 'b_stamm', name: 'Gute Zuhörer', text: 'Hör dir die ganzen Geschichten aller fünf Stammgäste an.',
+    ziel: Object.keys(C.STAMMGAESTE).length, wert: () => Object.keys(C.STAMMGAESTE).filter((id) => (((S.st.stamm || {})[id] || {}).n || 0) >= C.STAMMGAESTE[id].saetze.length).length },
+  { id: 'b_geschenke', name: 'Bescherung fürs Dorf', text: 'Mach allen fünf Stammgästen ein Geschenk vom Weihnachtsmarkt.',
+    ziel: Object.keys(C.STAMM_GESCHENKE).length, wert: () => Object.keys(C.STAMM_GESCHENKE).filter((id) => S.geschenkStatus(id)).length },
+  { id: 'b_lichterfest', name: 'Lichterfest', text: 'Bring das Lichterfest im Dorf auf 100 % (Spenden im Weihnachtsladen).',
+    ziel: C.LICHTERFEST.stufen.length, wert: () => S.lichterfestStufe() },
+];
+
 /** Was die Wand ab wie vielen Socken zeigt - für den Hinweis unter dem Bild. */
 export const STUFEN = [
   [2, 'Kerzen auf dem Kaminsims'], [4, 'Tannengrün'], [6, 'Girlanden'], [8, 'ein Kranz'],
@@ -70,7 +90,7 @@ export function gesehen() { S.st.erfolgNeu = {}; S.speichere(); }
 export function pruefe() {
   if (S.st.lernen < 99) return [];
   const liste = [];
-  for (const x of ERFOLGE) {
+  for (const x of [...ERFOLGE, ...BONUS]) {   // 11.12.: Bonus-Socken genauso
     if (erreicht(x.id) || x.wert() < x.ziel) continue;
     e()[x.id] = Date.now();
     S.st.erfolgNeu = S.st.erfolgNeu || {};

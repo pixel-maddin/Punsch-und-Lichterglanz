@@ -7,9 +7,9 @@
  * Meldungen nach außen (Ton, Einblendung) gehen über `hooks`, die
  * main.js setzt - so bleibt diese Datei ohne Abhängigkeit auf UI und Ton.
  */
-import * as C from './config.js?v=202612071300';
-import * as Z from './zeit.js?v=202612071300';
-import { neueFarben } from './pixel.js?v=202612071300';
+import * as C from './config.js?v=202612111000';
+import * as Z from './zeit.js?v=202612111000';
+import { neueFarben } from './pixel.js?v=202612111000';
 
 // Vorführmodus (?demo=…, nur lokal): eigener Speicherplatz, damit Store-
 // Screenshots nie den echten Spielstand anfassen
@@ -412,6 +412,9 @@ export function stimmung() {
   for (const d of [...C.LICHTUNG_DEKO, ...C.BAUM_DEKO, ...C.BERG_DEKO, ...C.EIS_DEKO, ...C.SCHNEE_DEKO, ...C.SPECIAL_DEKO, ...C.FINALE_DEKO]) if (st.kalDeko[d.id]) s += d.stimmung;
   s += Object.keys(st.var || {}).length * C.VARIANTE_HERZEN;
   s += schneemannHerzen() + schneekatzeHerzen();
+  // 11.12.: Geschenke für die Stammgäste und das Lichterfest im Dorf
+  for (const [id, g] of Object.entries(C.STAMM_GESCHENKE)) if ((st.stammGeschenk || {})[id]) s += g.stimmung;
+  s += lichterfestStufe() * C.LICHTERFEST.stimmung;
   return s;
 }
 
@@ -756,6 +759,11 @@ export function status(a) {
 }
 
 /** Fertig im Sinne von „schönstes Haus": Luxus-Stücke zählen nicht (luxus/luxusAb in config.js). */
+/** 11.12.: Spätes Spiel - mindestens C.ENDSPIEL_ANTEIL der normalen Teile fertig (Geschenke auf dem Markt, Lichterfest). */
+export function endspiel() {
+  const z = zumZiel();
+  return z.length > 0 && z.filter((a) => fertigOhneLuxus(a)).length >= z.length * C.ENDSPIEL_ANTEIL;
+}
 export function fertigOhneLuxus(a) {
   if (a.luxus) return true;
   if (a.luxusAb) return stufe(a.id) >= a.luxusAb - 1;
@@ -1032,6 +1040,12 @@ export function stammBedient(g) {   // exportiert nur für Tests
   st.stamm = st.stamm || {};
   const e = st.stamm[g.typ] = st.stamm[g.typ] || { n: 0 };
   e.tag = Z.tagesSchluessel();
+  // 11.12.: Ein Geschenk vom Weihnachtsmarkt wartet - dann zuerst der Dank (die Geschichte geht beim nächsten Mal weiter)
+  if ((st.stammGeschenk || {})[g.typ] === 'gekauft' && C.STAMM_GESCHENKE[g.typ]) {
+    st.stammGeschenk[g.typ] = 'bedankt';
+    stammFenster({ id: g.typ, dank: true, text: C.STAMM_GESCHENKE[g.typ].dank });
+    return;
+  }
   const dt = Z.dezemberTag();
   // 26.10.: bis zum 6.1. (vorher nur 24.-26.12. - wer an den Feiertagen nicht spielte, bekam es nie).
   // 04.11. (Nutzerwunsch): erst ab dem 25.12. und erst, wenn die GANZE Geschichte erzählt und gelesen ist
@@ -1085,7 +1099,7 @@ export function naechstesStammFenster() {
   while (st.stammNeu && st.stammNeu.length) {
     const f = st.stammNeu.shift();
     // Das Abschiedsgeschenk verfällt nie - die Sterne sind schon gutgeschrieben
-    if (f.geschenk || !f.wann || Z.jetzt().getTime() - f.wann < 20 * 60000) return f;
+    if (f.geschenk || f.dank || !f.wann || Z.jetzt().getTime() - f.wann < 20 * 60000) return f;   // 11.12.: der Dank fürs Geschenk auch nie
     const e = st.stamm && st.stamm[f.id];
     if (e && f.nr) e.n = Math.min(e.n, f.nr - 1);
   }
@@ -2002,6 +2016,48 @@ export function kaufeAufMarkt(id) {
   speichere();
   return true;
 }
+/**
+ * 11.12. (Nutzerwunsch): Geschenke für die Stammgäste - nur auf dem Weihnachtsmarkt, erst im späten Spiel
+ * (endspiel()), für jeden Stammgast, den man kennt, einmal. Gekauft = 'gekauft', nach dem Dank 'bedankt'.
+ */
+export function geschenkeAngebot() {
+  if (!endspiel()) return [];
+  const g = st.stammGeschenk || {};
+  return Object.entries(C.STAMM_GESCHENKE).filter(([id]) => (st.stamm || {})[id] && !g[id])
+    .map(([id, x]) => ({ ...x, id: 'gs_' + id, gast: id }));
+}
+export const geschenkStatus = (gast) => (st.stammGeschenk || {})[gast] || null;
+export function kaufeStammGeschenk(gast) {
+  if (!marktHeute()) return false;
+  const w = geschenkeAngebot().find((x) => x.gast === gast);
+  if (!w) return false;
+  const preis = haendlerPreis(w);
+  if (st.geld < preis) return false;
+  st.stammGeschenk = st.stammGeschenk || {};
+  st.stammGeschenk[gast] = 'gekauft';
+  st.geld -= preis;
+  hooks.ton('kauf'); hooks.geld();
+  speichere();
+  return true;
+}
+/** 11.12.: Lichterfest im Dorf (Spendenbarometer im Weihnachtsladen): Stufe 0..4, je 25 %. */
+export const lichterfestStufe = () => Math.min(C.LICHTERFEST.stufen.length, st.lichterfest || 0);
+export const lichterfestOffen = () => lichterfestStufe() > 0 || endspiel();
+export function lichterfestPreis() {
+  const s = lichterfestStufe();
+  if (s >= C.LICHTERFEST.stufen.length) return null;
+  const f = 1 + s * 0.25;
+  return haendlerPreis({ min: C.LICHTERFEST.min * f, minuten: C.LICHTERFEST.minuten * f });
+}
+export function spendeLichterfest() {
+  const preis = lichterfestPreis();
+  if (preis == null || st.geld < preis) return false;
+  st.geld -= preis;
+  st.lichterfest = lichterfestStufe() + 1;
+  hooks.ton('kauf'); hooks.geld();
+  speichere();
+  return true;
+}
 /** Heute schon über den Markt gelaufen? (für die Zielleiste) */
 export const marktBesucht = () => marktStand().besucht === tagNr();
 export function marktBesuchen() { marktStand().besucht = tagNr(); speichere(); }
@@ -2036,6 +2092,8 @@ function miniStand(name) {
 /** Wie viele Runden mit Sternen heute noch übrig sind. */
 export const miniRest = (name) => Math.max(0, C.MINI_RUNDEN_STERNE - miniStand(name).runden);
 export const miniRekord = (name) => miniStand(name).best;
+/** 11.12.: Medaille aus dem Rekord - 0 keine, 1 Bronze, 2 Silber, 3 Gold (C.MINI_MEDAILLEN). Kein eigener Speicher. */
+export function miniMedaille(name) { const g = C.MINI_MEDAILLEN[name]; return g ? g.filter((x) => miniRekord(name) >= x).length : 0; }
 /** Nach einer Runde: Sterne (nur die ersten Runden am Tag), Rekord, neue Deko. */
 export function miniErgebnis(name, punkte) {
   const l = miniStand(name), def = C.MINISPIELE[name];

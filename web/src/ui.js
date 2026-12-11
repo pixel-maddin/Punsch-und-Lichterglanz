@@ -5,32 +5,32 @@
  * Text steht im DOM, nicht im Canvas: Im hochskalierten 180-px-Bild
  * wäre er Matsch, und Tippziele müssen groß sein.
  */
-import * as C from './config.js?v=202612071300';
-import * as S from './spiel.js?v=202612071300';
-import * as Z from './zeit.js?v=202612071300';
-import * as T from './ton.js?v=202612071300';
-import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612071300';
-import { schriftBild, kannSchrift } from './schrift.js?v=202612071300';
-import { zielHaus } from './fein.js?v=202612071300';
-import * as AN from './ansicht.js?v=202612071300';
-import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612071300';
-import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612071300';
-import * as A from './auftraege.js?v=202612071300';
-import * as E from './erfolge.js?v=202612071300';
-import * as ZL from './ziele.js?v=202612071300';
-import * as Zaehler from './zaehler.js?v=202612071300';
-import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H } from './wand.js?v=202612071300';
-import * as KA from './karte.js?v=202612071300';
-import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612071300';
-import { barbaraZweig, barbaraGross } from './szene.js?v=202612071300';
-import * as SW from './schneeball.js?v=202612071300';
-import * as LI from './lichtung.js?v=202612071300';
-import * as MH from './minihud.js?v=202612071300';
-import * as CB from './christbaum.js?v=202612071300';
-import * as SB from './schlitten.js?v=202612071300';
-import * as EB from './schlittschuh.js?v=202612071300';
-import * as BS from './backstube.js?v=202612071300';
-import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612071300';
+import * as C from './config.js?v=202612111000';
+import * as S from './spiel.js?v=202612111000';
+import * as Z from './zeit.js?v=202612111000';
+import * as T from './ton.js?v=202612111000';
+import { icon, iconGross, wichtelKlein, r, p, figurKlein, figurGross, mische, neueFarben, hatGlyphe, scale2x, text as pixText } from './pixel.js?v=202612111000';
+import { schriftBild, kannSchrift } from './schrift.js?v=202612111000';
+import { zielHaus } from './fein.js?v=202612111000';
+import * as AN from './ansicht.js?v=202612111000';
+import { zeichneWelt, ortVon, funkeln, glitzern, ausblenden, zeichneVogelAlbum, zeichneFutterSzene, FSZ_W, FSZ_H, FSZ_DY, FSZ_CX } from './szene.js?v=202612111000';
+import { nochmal as nochmalLernen, fuehrung, laeuft as lernenLaeuft, ueberspringen } from './lernen.js?v=202612111000';
+import * as A from './auftraege.js?v=202612111000';
+import * as E from './erfolge.js?v=202612111000';
+import * as ZL from './ziele.js?v=202612111000';
+import * as Zaehler from './zaehler.js?v=202612111000';
+import { zeichneWand, sockeBei, socke, GESCHENK, trophaeBei, W as WAND_W, H as WAND_H, zeichneEhrenbrett, ehrenBei, EW, EH } from './wand.js?v=202612111000';
+import * as KA from './karte.js?v=202612111000';
+import { zeigeRueckblick, zeigeWinterpause } from './ereignis.js?v=202612111000';
+import { barbaraZweig, barbaraGross } from './szene.js?v=202612111000';
+import * as SW from './schneeball.js?v=202612111000';
+import * as LI from './lichtung.js?v=202612111000';
+import * as MH from './minihud.js?v=202612111000';
+import * as CB from './christbaum.js?v=202612111000';
+import * as SB from './schlitten.js?v=202612111000';
+import * as EB from './schlittschuh.js?v=202612111000';
+import * as BS from './backstube.js?v=202612111000';
+import { alleSymbole, zeichneSymbol, symbolHtml as sym } from './symbole.js?v=202612111000';
 
 const $ = (s) => document.querySelector(s);
 /** Für Nutzertext in HTML: <, >, & und Anführungszeichen entschärfen. */
@@ -539,7 +539,10 @@ function miniFenster(titel, o, knoepfe, name, starte) {
     ? `<p class="mini-ziel">Neues Deko-Stück ab dem <b>${o.deko.advent}. Advent</b> - mit <b>${zahl(o.deko.ab)}</b> Punkten Rekord</p>`
     : `<p class="mini-ziel">Neues Deko-Stück ab <b>${zahl(o.deko.ab)}</b> Punkten Rekord</p>`;
   const anl = `<ol class="mini-anleitung">${o.schritte.map((s) => `<li>${s}</li>`).join('')}</ol>${o.mehr ? '<div class="anl-mehr"></div>' : ''}`;
-  const html = chips + (o.zusatz || '') + ziel
+  // 11.12.: Medaillen - was man hat und was als Nächstes kommt
+  const mg = C.MINI_MEDAILLEN[name], md = S.miniMedaille(name);
+  const medaille = !mg ? '' : `<p class="mini-ziel">Medaille: <b>${md ? C.MEDAILLEN[md - 1].name : 'noch keine'}</b>${md < 3 ? ` · ${C.MEDAILLEN[md].name} ab <b>${zahl(mg[md])}</b>` : ' - alle geschafft!'}</p>`;
+  const html = chips + (o.zusatz || '') + ziel + medaille
     + (erstes ? `<div class="mini-anl">${anl}</div>` : `<button class="anl-knopf">Anleitung ▾</button><div class="mini-anl versteckt">${anl}</div>`);
   const box = fenster(titel, '<canvas class="fenster-bild"></canvas>' + sp + html + '<p class="stufen-titel">Schwierigkeit</p><div class="stufen"></div>', [...knoepfe, start]);
   KA.vignette(box.querySelector('canvas.fenster-bild'), name);
@@ -570,7 +573,10 @@ function miniFenster(titel, o, knoepfe, name, starte) {
 function miniErgebnis(name, punkte, zeile, titel, nochmal, danach) {
   C.MINI_SPECIAL.laeuft = null;
   Zaehler.minispiel(name);   // 26.11.: Besucherzählung - welches Minispiel wie oft
+  const medVorher = S.miniMedaille(name);
   const e = S.miniErgebnis(name, punkte);
+  const medJetzt = S.miniMedaille(name);
+  const medaille = medJetzt > medVorher ? `<p class="bonus">Neue Medaille: <b>${C.MEDAILLEN[medJetzt - 1].name}</b>! Sie hängt jetzt auf dem Ehrenbrett im Kaminzimmer.</p>` : '';
   const extra = danach ? danach() : '';
   const deko = e.neu.map((d) => `<p class="bonus">Neu ${S.istTrophae(d.id) ? 'im Kaminzimmer' : 'für dein Haus'}: <b>${d.name}</b> (♥ +${d.stimmung})</p>`).join('');
   const nurTrophaeen = e.neu.length && e.neu.every((d) => S.istTrophae(d.id));
@@ -579,7 +585,7 @@ function miniErgebnis(name, punkte, zeile, titel, nochmal, danach) {
     <p class="summe">${punkte.toLocaleString('de-DE')} Punkte</p>
     ${e.sterne ? `<p class="bonus">+ ${S.formatGeld(e.sterne)}${e.special ? ' (Special: doppelt!)' : ''}</p>` : ''}
     <p class="mini-ziel">Rekord <b>${e.best.toLocaleString('de-DE')}</b>${e.sterne ? (e.rest ? ` · heute noch <b>${e.rest}</b> ${e.rest === 1 ? 'Runde' : 'Runden'} mit Sternen` :' · das war die letzte Sternerunde für heute') : punkte > 0 ? ' · heute keine Sterne mehr' : ' · ohne Punkte zählt die Runde nicht'}</p>
-    ${deko}${extra}`,
+    ${medaille}${deko}${extra}`,
   // Neue Deko: gleich ansehen - auf der Karte sähe man das Funkeln am Haus nicht
   e.neu.length
     ? [{ text: 'Nochmal', neben: true, aktion: () => { setTimeout(nochmal, 60); } },
@@ -878,7 +884,7 @@ const _dank = document.createElement('canvas');
 const dankBilder = new Map();
 for (const name of C.DANK_BILDER) {
   const img = new Image();
-  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612071300`;
+  img.src = `bilder/dank/${name.toLowerCase()}.png?v=202612111000`;
   dankBilder.set(name.toLowerCase(), img);
 }
 function eigenesDankesbild(kind) {
@@ -1000,6 +1006,29 @@ const LADEN_INFO = {
   wichtel: 'Kleine Helfer für deinen Stand: Wichtel spülen, füllen nach und servieren - auch wenn du weg bist.',
   baumarkt: 'Alles für einen größeren Stand: Töpfe, Tresen und Tablett - dazu Zaun, Tür und neue Farbe fürs Haus.',
 };
+/** 11.12. (Nutzerwunsch): Spendenbarometer „Lichterfest im Dorf“ oben im Weihnachtsladen, erst im späten Spiel. */
+function lichterfestKarte() {
+  const s = S.lichterfestStufe(), n = C.LICHTERFEST.stufen.length, preis = S.lichterfestPreis();
+  const k = el('div', 'lichterfest');
+  const stufen = C.LICHTERFEST.stufen.map((x, i) => `<li class="${i < s ? 'erledigt' : ''}">${i < s ? '✓' : `${(i + 1) * 25} %`} · ${x.name}</li>`).join('');
+  k.innerHTML = `<p class="lf-titel"><b>Lichterfest im Dorf</b><span>${s * 25} %</span></p>
+    <div class="balken"><i style="width:${s * 100 / n}%"></i></div>
+    <p class="klein">${s >= n ? 'Das ganze Dorf leuchtet - danke für deine Spenden!' : 'Spende Sterne, und das Dorf hinter deinem Haus wird Stück für Stück festlich beleuchtet. Jede Stufe bringt ♥ +' + C.LICHTERFEST.stimmung + '.'}</p>
+    <ol class="lf-stufen">${stufen}</ol>`;
+  if (preis != null) {
+    const b = el('button', 'k k--kauf' + (S.st.geld >= preis ? '' : ' gesperrt'), `Spenden: ${S.formatGeld(preis)}`);
+    b.onclick = () => {
+      if (!S.spendeLichterfest()) { T.spiele('falsch'); toast('Dafür reichen deine Sterne noch nicht.', 'hinweis'); return; }
+      T.spiele('spezial');
+      const neu = C.LICHTERFEST.stufen[S.lichterfestStufe() - 1];
+      schliesseBlatt(); schliesseKarte();
+      funkeln(14, -46, `+${C.LICHTERFEST.stimmung} ♥`);
+      toast(`Danke für deine Spende! ${neu.name}.${S.lichterfestStufe() >= 3 ? '' : ' Am schönsten sieht man es abends.'}`, 'spezial');
+    };
+    k.appendChild(b);
+  }
+  return k;
+}
 function baueLaden() {
   const liste = $('#blattInhalt');
   liste.innerHTML = '';
@@ -1008,6 +1037,7 @@ function baueLaden() {
   // 21.11.: Die Sprungleiste bleibt beim Scrollen oben; der Ladentext steht über dem Bild (oeffneLaden)
   const kopf = el('div', 'laden-kopf');
   liste.appendChild(kopf);
+  if (ladenTab === 'markt' && S.lichterfestOffen()) liste.appendChild(lichterfestKarte());   // 11.12.
   // Innerhalb jeder Gruppe in der Reihenfolge, in der die Dinge frei werden.
   // Abschnitte wie in „Haus schmücken" (11.10., einheitlich): Am Haus · Im
   // Garten · Am Stand, der Anstrich gehört zum Haus; Sprungleiste und dunkle
@@ -1809,6 +1839,15 @@ function baueErfolge(liste) {
   const finale = S.finaleBereit();
   liste.appendChild(el('p', 'wand-zeile', finale ? '<b>Vor dem Kamin wartet ein Geschenk für dich!</b> Tippe es an.' : `<b>${n} von 24 Socken</b> · Tippe auf eine Socke.`));
   liste.appendChild(el('p', 'klein', naechste ? `Bei ${naechste[0]} Socken kommt dazu: ${naechste[1]}.` : 'Alles geschafft - frohe Weihnachten!'));
+  // 11.12.: Ehrenbrett - Bonus-Socken für Vollständige und die Medaillen aus den Minispielen
+  const eb = el('canvas', 'wand ehrenbrett');
+  eb.width = EW; eb.height = EH;
+  liste.appendChild(eb);
+  const bonusDa = E.BONUS.filter((x) => E.erreicht(x.id)).length;
+  const medDa = Object.keys(C.MINI_MEDAILLEN).filter((n) => S.miniMedaille(n) > 0).length;
+  liste.appendChild(el('p', 'klein ehren-zeile', `<b>Ehrenbrett</b> · Bonus-Socken ${bonusDa}/${E.BONUS.length} · Medaillen ${medDa}/${Object.keys(C.MINI_MEDAILLEN).length} · Tippe drauf.`));
+  const ec = eb.getContext('2d');
+  const spiele = Object.keys(C.MINI_MEDAILLEN);
   const c = cv.getContext('2d');
   const idx = E.ERFOLGE.map((x) => x.id);
   const hat = (i) => E.erreicht(idx[i]);
@@ -1821,6 +1860,7 @@ function baueErfolge(liste) {
   const male = () => {
     if (!cv.isConnected || offen !== 'auftraege') return;
     zeichneWand(c, n, hat, (performance.now() - t0) / 1000, (i) => glitzer[idx[i]], finale && S.finaleBereit(), tro);
+    zeichneEhrenbrett(ec, E.BONUS.map((x) => E.erreicht(x.id)), spiele.map((s) => S.miniMedaille(s)), C.MEDAILLEN, (performance.now() - t0) / 1000);
     requestAnimationFrame(male);
   };
   male();
@@ -1836,6 +1876,39 @@ function baueErfolge(liste) {
     T.spiele('klick');
     zeigeErfolg(i);
   };
+  eb.onclick = (ev) => {
+    const b = eb.getBoundingClientRect();
+    const was = ehrenBei((ev.clientX - b.left) * EW / b.width, (ev.clientY - b.top) * EH / b.height);
+    if (!was) return;
+    T.spiele('klick');
+    if (was.art === 'socke') zeigeBonusSocke(was.i); else zeigeMedaille(spiele[was.i]);
+  };
+}
+
+/** 11.12.: Bonus-Socke auf dem Ehrenbrett angetippt. */
+function zeigeBonusSocke(i) {
+  const x = E.BONUS[i];
+  const ok = E.erreicht(x.id), st = E.stand(x);
+  const wann = ok ? new Date(S.st.erfolge[x.id]).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : '';
+  const box = fenster(ok ? x.name : 'Bonus-Socke', `
+    <canvas class="socke-gross" width="20" height="24"></canvas>
+    <p>${x.text}</p>
+    ${ok ? `<p class="bonus">Geschafft am ${wann}!</p>`
+      : `<div class="balken"><i style="width:${Math.round(100 * st / x.ziel)}%"></i></div><p class="klein">${st.toLocaleString('de-DE')} / ${x.ziel.toLocaleString('de-DE')}</p>`}
+    <p class="klein">Bonus-Socken sind für alle, die wirklich alles machen - sie zählen nicht zu den 24 an der Wand.</p>`);
+  const klein = document.createElement('canvas'); klein.width = 10; klein.height = 12;
+  socke(klein.getContext('2d', { willReadFrequently: true }), 24 + i, 0, 0, !ok);
+  box.querySelector('canvas').getContext('2d').drawImage(scale2x(klein), 0, 0);
+}
+/** 11.12.: Medaille eines Minispiels angetippt: was man hat, was als Nächstes kommt. */
+function zeigeMedaille(name) {
+  const m = S.miniMedaille(name), g = C.MINI_MEDAILLEN[name], best = S.miniRekord(name);
+  const z = (n) => n.toLocaleString('de-DE');
+  const zeilen = C.MEDAILLEN.map((f, i) => `<div><span>${f.name}</span><b>${i < m ? '✓ ' : ''}ab ${z(g[i])}</b></div>`).join('');
+  fenster(`${C.MINI_NAMEN[name]}: ${m ? C.MEDAILLEN[m - 1].name : 'noch keine Medaille'}`, `
+    <p>Dein Rekord: <b>${z(best)}</b> Punkte${m < 3 ? ` - für <b>${C.MEDAILLEN[m].name}</b> fehlen noch ${z(g[m] - best)}.` : '. Mehr geht nicht!'}</p>
+    <div class="statistik">${zeilen}</div>
+    <p class="klein">Medaillen sind schwer: Gold schafft man nur auf „Schwer“ und fast ohne Fehler.</p>`, [{ text: 'Schön!' }]);
 }
 
 /** Trophäe im Kaminzimmer angetippt: was es ist und woher. */
@@ -1994,10 +2067,13 @@ export function zeigeMarkt() {
   zielLeiste();
   const a = S.marktAngebot();
   const waren = [...a.deko, ...(a.rezept ? [a.rezept] : [])];
+  const gaben = S.geschenkeAngebot();   // 11.12.: Geschenke für die Stammgäste (spätes Spiel)
   const box = fenster('Weihnachtsmarkt', `
     <canvas class="fenster-bild"></canvas>
-    <p>${waren.length ? `<b>Heute ist Markt!</b> Was es hier gibt, gibt es nur auf dem Markt.` : 'Du hast schon alles, was der Markt heute hat - aber am Stand ist trotzdem mehr los!'}</p>
-    <div class="haendler-liste"></div>${stand}${wasGibts}`, [{ text: 'Später', neben: true }]);
+    <p>${waren.length || gaben.length ? `<b>Heute ist Markt!</b> Was es hier gibt, gibt es nur auf dem Markt.` : 'Du hast schon alles, was der Markt heute hat - aber am Stand ist trotzdem mehr los!'}</p>
+    <div class="haendler-liste"></div>
+    ${gaben.length ? '<p class="mini-ziel geschenke-titel"><b>Geschenke für deine Stammgäste</b></p><div class="haendler-liste geschenke-liste"></div>' : ''}
+    ${stand}${wasGibts}`, [{ text: 'Später', neben: true }]);
   KA.vignette(box.querySelector('canvas.fenster-bild'), 'festplatz', { offen: true });   // Ortsbild wie bei den Läden (11.10.)
   erklaerungKnopf(box);
   const liste = box.querySelector('.haendler-liste');
@@ -2023,6 +2099,25 @@ export function zeigeMarkt() {
     };
     z.appendChild(k);
     liste.appendChild(z);
+  }
+  // 11.12.: Geschenke - wer eins kauft, bekommt beim nächsten Besuch des Stammgasts einen Dank
+  const gl = box.querySelector('.geschenke-liste');
+  for (const w of gaben) {
+    const preis = S.haendlerPreis(w);
+    const z = el('div', 'zeile haendler');
+    const cv = el('canvas', 'ico'); cv.width = 16; cv.height = 16;
+    zeichneIcon(cv, w);
+    z.appendChild(cv);
+    z.appendChild(el('div', 'txt', `<b>${w.name}</b><span>Für ${C.GAESTE[w.gast].name}: ${w.text}</span><em class="bonus">♥ +${w.stimmung}</em>`));
+    const k = el('button', 'k k--kauf' + (S.st.geld >= preis ? '' : ' gesperrt'), S.formatGeld(preis));
+    k.onclick = () => {
+      if (!S.kaufeStammGeschenk(w.gast)) { T.spiele('falsch'); toast('Dafür reichen deine Sterne noch nicht.', 'hinweis'); return; }
+      schliesseFenster();
+      T.spiele('spezial');
+      toast(`Geschenk gekauft! Beim nächsten Besuch bekommt ${C.GAESTE[w.gast].name} es von dir.`, 'gut');
+    };
+    z.appendChild(k);
+    gl.appendChild(z);
   }
 }
 
@@ -2496,6 +2591,8 @@ export function zeigeStamm(f) {
   T.spiele('spezial');
   const fuss = f.geschenk
     ? `<p class="bonus">Ein Geschenk für dich! + ${S.formatGeld(f.betrag || 0)}</p>`
+    : f.dank && C.STAMM_GESCHENKE[f.id]   // 11.12.: Dank fürs Geschenk vom Weihnachtsmarkt
+    ? `<p class="bonus">Dein Geschenk: ${C.STAMM_GESCHENKE[f.id].name} · ♥ +${C.STAMM_GESCHENKE[f.id].stimmung}</p>`
     : `<div class="story-stand"><span>Geschichte ${f.nr} / ${f.von}</span><div class="balken"><i style="width:${Math.round(100 * f.nr / f.von)}%"></i></div></div>
        ${f.erster ? `<p class="klein">${def.name} kommt jetzt jeden Tag vorbei - und erzählt jedes Mal ein Stück weiter.</p>` : ''}`;
   const box = fenster(def.name, `
@@ -2523,7 +2620,8 @@ function zeigeStammBuch(id) {
   const box = fenster(def.name, `
     <canvas class="stamm-portraet" width="${PORTRAET_W * 2}" height="${PORTRAET_H * 2}"></canvas>
     <div class="story-stand"><span>${erzaehlt} von ${alle} Geschichten</span><div class="balken"><i style="width:${Math.round(100 * erzaehlt / alle)}%"></i></div></div>
-    <ol class="stamm-buch">${zeilen}${geschenk}</ol>`, [{ text: 'Schließen' }]);
+    <ol class="stamm-buch">${zeilen}${geschenk}</ol>
+    ${S.geschenkStatus(id) && C.STAMM_GESCHENKE[id] ? `<p class="klein">Dein Geschenk vom Weihnachtsmarkt: <b>${C.STAMM_GESCHENKE[id].name}</b>${S.geschenkStatus(id) === 'bedankt' ? ` - „${esc(C.STAMM_GESCHENKE[id].dank)}“` : ' - beim nächsten Besuch bekommt sie bzw. er es.'}</p>` : ''}`, [{ text: 'Schließen' }]);
   maleStamm(box.querySelector('canvas'), id);
 }
 
@@ -2779,7 +2877,7 @@ export function oeffneMenue() {
   // Schild war dort zu klein); die Sterne stehen im Menükopf nicht mehr - die zeigt ohnehin die Kopfzeile
   // 05.11.: daneben die Andenken-Sterne (einer je Jahr, das man bis Silvester gespielt hat)
   const an = S.st.andenken || 0;
-  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612071300" alt="Punsch & Lichterglanz">`;
+  $('#blattTitel').innerHTML = (an ? `<span class="andenken" title="Andenken - ein Stern für jedes geschmückte Jahr">★${an > 1 ? ' ' + an : ''}</span>` : '') + `<img class="logo-zeile" src="bilder/logo_zeile.png?v=202612111000" alt="Punsch & Lichterglanz">`;
   $('#blattTabs').classList.add('versteckt');
   const liste = $('#blattInhalt');
   liste.innerHTML = '';
@@ -3112,7 +3210,7 @@ function werkstatt() {
 // ---------------------------------------------------------------------------
 export function frageName(umbenennen = false, danach) {
   fenster(umbenennen ? 'Haus umbenennen' : 'Willkommen!', `
-    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612071300" alt="Punsch & Lichterglanz">
+    ${umbenennen ? '' : `<img class="logo-bild" src="bilder/logo.png?v=202612111000" alt="Punsch & Lichterglanz">
     <p>Der Herbst ist grau, das Haus ist kahl - und bis Weihnachten soll es das schönste im Dorf sein.</p>`}
     <label>Wie soll dein Haus heißen?<br><input type="text" id="hausName" maxlength="28" placeholder="z. B. Haus Schneeflocke" value="${esc(S.st.name || '')}"></label>`,
   [{ text: umbenennen ? 'Speichern' : 'Los geht’s', aktion: (box) => {

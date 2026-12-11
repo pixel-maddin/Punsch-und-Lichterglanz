@@ -4,26 +4,26 @@
  *
  * Testweg: window.__spiel (siehe unten).
  */
-import * as C from './config.js?v=202612071300';
-import * as S from './spiel.js?v=202612071300';
-import * as Z from './zeit.js?v=202612071300';
-import * as T from './ton.js?v=202612071300';
-import * as LI from './lichtung.js?v=202612071300';
-import * as CB from './christbaum.js?v=202612071300';
-import * as KA from './karte.js?v=202612071300';
-import * as SB from './schlitten.js?v=202612071300';
-import * as EB from './schlittschuh.js?v=202612071300';
-import * as BS from './backstube.js?v=202612071300';
-import * as UI from './ui.js?v=202612071300';
-import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612071300';
-import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612071300';
-import * as Kacheln from './kacheln.js?v=202612071300';
-import * as Lernen from './lernen.js?v=202612071300';
-import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612071300';
-import * as A from './auftraege.js?v=202612071300';
-import * as E from './erfolge.js?v=202612071300';
-import * as ZL from './ziele.js?v=202612071300';
-import * as Zaehler from './zaehler.js?v=202612071300';
+import * as C from './config.js?v=202612111000';
+import * as S from './spiel.js?v=202612111000';
+import * as Z from './zeit.js?v=202612111000';
+import * as T from './ton.js?v=202612111000';
+import * as LI from './lichtung.js?v=202612111000';
+import * as CB from './christbaum.js?v=202612111000';
+import * as KA from './karte.js?v=202612111000';
+import * as SB from './schlitten.js?v=202612111000';
+import * as EB from './schlittschuh.js?v=202612111000';
+import * as BS from './backstube.js?v=202612111000';
+import * as UI from './ui.js?v=202612111000';
+import { zeichneWelt, schlittenPos, funkeln, SCHNEEMANN_X, KATZE_X } from './szene.js?v=202612111000';
+import { zeichneTresen, treffer, trifftSchild, trifftChef } from './tresen.js?v=202612111000';
+import * as Kacheln from './kacheln.js?v=202612111000';
+import * as Lernen from './lernen.js?v=202612111000';
+import { zeigeAdvent, zeigeHeiligabend, zeigeRueckblick, zeigeErsterSchnee, zeigeWettbewerb, zeigeJuryAnsage, zeigeSilvester, zeigeWeihnachtsmorgen, zeigeWinterpause } from './ereignis.js?v=202612111000';
+import * as A from './auftraege.js?v=202612111000';
+import * as E from './erfolge.js?v=202612111000';
+import * as ZL from './ziele.js?v=202612111000';
+import * as Zaehler from './zaehler.js?v=202612111000';
 
 const cv = document.getElementById('cv');
 const c = cv.getContext('2d');
@@ -501,6 +501,17 @@ function sekundenTakt() {
   S.setzeHandWuensche(A.handWuensche());   // 26.10.: Gäste mit dem Getränk einer offenen Bitte bedienst du
   const neu = S.pruefeFreischaltungen();
   if (neu.length) { neuGesammelt.push(...neu); S.speichere(); }
+  // 11.12.: spätes Spiel - einmal sagen, dass es Neues gibt (Geschenke auf dem Markt, Lichterfest im Laden)
+  if (S.startzieleFertig() && S.lauf.t > 30 && !UI.fensterOffen() && !UI.panelOffen() && !Lernen.pausiert()) {
+    if (!S.st.geschenkeGemeldet && S.geschenkeAngebot().length) {
+      S.st.geschenkeGemeldet = true; S.speichere(); T.spiele('spezial');
+      const mi = S.marktInfo();
+      UI.toast(`Neu auf dem Weihnachtsmarkt: Geschenke für deine Stammgäste! ${mi.heute ? 'Heute ist Markt.' : mi.inTagen === 1 ? 'Der nächste Markt ist morgen.' : `Der nächste Markt ist in ${mi.inTagen} Tagen.`}`, 'spezial');
+    } else if (!S.st.lichterfestGemeldet && S.lichterfestOffen()) {
+      S.st.lichterfestGemeldet = true; S.speichere(); T.spiele('spezial');
+      UI.toast('Neu im Weihnachtsladen: das Lichterfest im Dorf! Spende Sterne, und das Dorf leuchtet Stück für Stück.', 'spezial');
+    }
+  }
   // Finale (25.10.): einmal sagen, wo das goldene Geschenk wartet
   if (!S.st.finaleGemeldet && !UI.fensterOffen() && S.finaleBereit()) {
     S.st.finaleGemeldet = true; T.spiele('spezial');

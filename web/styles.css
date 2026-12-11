@@ -1907,3 +1907,19 @@ ul.ziel li img.psym { margin-right: calc(var(--px) * 1.5); vertical-align: calc(
 
 /* 07.12.: Feedback-Link im Rückblick wie die Links in den Credits */
 #modal .feedback-link { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* 11.12.: Ehrenbrett unter der Erfolgswand, Lichterfest-Karte im Weihnachtsladen, Geschenke auf dem Markt */
+.wand.ehrenbrett { margin-top: calc(var(--px) * 3); }
+.ehren-zeile { text-align: center; margin-top: calc(var(--px) * 1); }
+.lichterfest { margin: calc(var(--px) * 2) calc(var(--px) * 1) calc(var(--px) * 3); padding: calc(var(--px) * 3); border-radius: calc(var(--px) * 2);
+  background: linear-gradient(180deg, #2a3a64, #16203c); color: #f4ead8; box-shadow: inset 0 0 0 calc(var(--px) * 0.6) #e8b830; }
+.lichterfest .lf-titel { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--px) * 1.5); }
+.lichterfest .lf-titel b { color: #ffe070; }
+#blattInhalt .lichterfest .klein, .lichterfest .klein { color: #dcd2c0; margin: calc(var(--px) * 1.5) 0; }
+.lichterfest .balken { height: calc(var(--px) * 3); border-radius: calc(var(--px) * 2); overflow: hidden; background: rgba(255,255,255,0.15); }
+.lichterfest .balken i { display: block; height: 100%; background: linear-gradient(90deg, #e8b830, #ffe070); }
+.lichterfest .lf-stufen { list-style: none; padding: 0; margin: 0 0 calc(var(--px) * 2); font-size: var(--t-klein); }
+.lichterfest .lf-stufen li { margin: calc(var(--px) * 0.6) 0; opacity: 0.75; }
+.lichterfest .lf-stufen li.erledigt { opacity: 1; color: #ffe070; }
+.lichterfest .k { width: 100%; }
+.geschenke-titel { margin-top: calc(var(--px) * 3); }

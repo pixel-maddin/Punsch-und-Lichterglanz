@@ -13,11 +13,11 @@
  *
  * Alle Höhen hängen an G, der Bodenlinie (Oberkante der Tresenansicht).
  */
-import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612071300';
-import * as Z from './zeit.js?v=202612071300';
-import * as S from './spiel.js?v=202612071300';
-import { FASSADEN } from './config.js?v=202612071300';
-import * as C from './config.js?v=202612071300';
+import { r, p, ton, mische, figurKlein, wichtelKlein, smiley, text as pixText, textBreite, hatGlyphe } from './pixel.js?v=202612111000';
+import * as Z from './zeit.js?v=202612111000';
+import * as S from './spiel.js?v=202612111000';
+import { FASSADEN } from './config.js?v=202612111000';
+import * as C from './config.js?v=202612111000';
 
 // 01.11. Neue Optik (Nutzer: „voll geschmückt am Tag nur noch Pixelbrei"): Lichterketten tagsüber aus,
 // Hintergrund im Dunst, Bodenschatten und Kontur für die Garten-Deko. Seit 01.11. Standard; ?optik=alt zeigt
@@ -205,6 +205,7 @@ function hintergrund(c, G, w, L, t = 0) {
     }
   }
   // Zwei Reihen Tannen, die hintere blasser (Luftperspektive)
+  const lf = S.lichterfestStufe();
   const reihe = (fuss, hMin, hMax, f, sf, seed, abstand) => {
     for (let i = -1; i < 180 / abstand + 2; i++) {
       const x = i * abstand + Math.floor(Z.hash(seed + i * 7) * abstand);
@@ -262,6 +263,24 @@ function hintergrund(c, G, w, L, t = 0) {
   r(c, kx + 2, kf - 5, 3, 5, '#6a4a32'); p(c, kx + 2, kf - 5, '#f4ecde'); p(c, kx + 4, kf - 5, '#f4ecde');   // Tür
   // An Heiligabend steht die Tür offen, warmes Licht fällt heraus
   if (hab) { r(c, kx + 3, kf - 4, 1, 4, '#ffd070'); L.push({ rect: [kx + 3, kf - 4, 1, 4], f: '#ffd070', halo: 5, an: 0.9 }); }
+  // Lichterfest im Dorf (11.12., Spendenbarometer): 1 Kirche angestrahlt, 2 Lichter am Kirchturm, 3 großer Stern
+  // (Himmel, lichterfestStern), 4 Himmelslaternen. Nur Turm und Himmel - der Rest des Dorfs steht bei voll
+  // geschmücktem Garten hinter Tanne und Haus.
+  if (lf >= 1) {
+    // Goldener Stern auf der Turmspitze (auch tagsüber), nachts ein warmer Schein auf Turm und Schiff
+    p(c, kx + 3, kf - 37, '#ffe070'); p(c, kx + 2, kf - 36, '#e8b830'); p(c, kx + 4, kf - 36, '#e8b830');
+    L.push({ x: kx + 3, y: kf - 37, f: '#ffe070', halo: 4, an: 0.9 });
+    L.push({ rect: [kx + 1, kf - 25, 5, 23], f: '#ffe8b8', halo: 5, an: 0.28 });
+    L.push({ rect: [kx + 6, kf - 9, 11, 8], f: '#ffe8b8', halo: 4, an: 0.22 });
+    r(c, kx - 1, kf - 1, 2, 1, '#3a3a40'); r(c, kx + 17, kf - 1, 2, 1, '#3a3a40');   // zwei Strahler am Boden
+  }
+  if (lf >= 2) {
+    // Lichterkette an beiden Turmkanten und um die Zwiebel, bunt
+    const punkte = [];
+    for (let y = kf - 24; y <= kf - 2; y += 3) { punkte.push([kx - 1, y]); punkte.push([kx + 7, y]); }
+    punkte.push([kx, kf - 30], [kx + 6, kf - 30], [kx + 1, kf - 32], [kx + 5, kf - 32], [kx + 3, kf - 34]);
+    punkte.forEach(([x, y], k) => { const f = BUNT[k % BUNT.length]; p(c, x, y, f); L.push({ x, y, f, halo: 2, an: 0.85 }); });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1937,6 +1956,31 @@ function wetterhahn(c, x, y, t) {
   p(c, x + (s > 0 ? 3 : -3), y - 20, e); p(c, x + (s > 0 ? 5 : -5), y - 20, e); p(c, x + (s > 0 ? 4 : -4), y - 21, e);   // Geweih
   p(c, x + (s > 0 ? 5 : -5), y - 17, '#d83a3a');                                   // rote Nase
 }
+/** Lichterfest 75 % (11.12.): ein großer Stern mit Strahlen über dem Dorf (links über der Kirche), funkelt sanft. */
+function lichterfestStern(c, G, w, t, L) {
+  const x = 22, y = Math.max(14, G - 118), puls = 0.5 + 0.5 * Math.sin(t * 1.3);
+  const gold = '#ffe070', tief = '#e8b830';
+  r(c, x - 1, y - 1, 3, 3, gold); p(c, x, y, '#fffbe0');
+  for (let k = 2; k <= 5; k++) { p(c, x, y - k, k < 4 ? gold : tief); p(c, x, y + k, k < 4 ? gold : tief); p(c, x - k, y, k < 4 ? gold : tief); p(c, x + k, y, k < 4 ? gold : tief); }
+  for (let k = 2; k <= 3; k++) { p(c, x - k, y - k, tief); p(c, x + k, y - k, tief); p(c, x - k, y + k, tief); p(c, x + k, y + k, tief); }
+  if (puls > 0.7) { p(c, x, y - 6, '#fff6c0'); p(c, x, y + 6, '#fff6c0'); }
+  L.push({ x, y, f: '#ffe8a0', halo: 7, an: 0.7 + 0.3 * puls });
+}
+/** Lichterfest 100 % (11.12.): Himmelslaternen steigen langsam aus dem Dorf auf, wiegen sich und verglühen. */
+function himmelslaternen(c, G, w, t, L) {
+  const a = Math.min(1, (w.dunkel - 0.3) * 2.5);
+  for (let i = 0; i < 8; i++) {
+    const dauer = 30 + (i % 3) * 6, runde = Math.floor((t + i * 8.1) / dauer), k = ((t + i * 8.1) % dauer) / dauer;
+    const x = Math.round(8 + Z.hash(i * 13 + runde * 31) * 164 + Math.sin(t * 0.6 + i) * 3);
+    const y = Math.round((G - 60) - k * (G - 70));
+    const al = a * (k < 0.08 ? k / 0.08 : k > 0.85 ? (1 - k) / 0.15 : 1);
+    if (al <= 0.03) continue;
+    c.globalAlpha = al;
+    r(c, x - 1, y - 2, 3, 4, '#f49030'); r(c, x - 1, y - 2, 3, 1, '#c86a20'); p(c, x, y, '#ffe8a0'); p(c, x, y + 1, '#ffd070');
+    c.globalAlpha = 1;
+    L.push({ x, y: y - 1, f: '#ffb050', halo: 4, an: 0.8 * al });
+  }
+}
 /** Polarlicht: grüne, langsam wogende Bänder am Nachthimmel. */
 function polarlicht(c, G, w, t) {
   const a = Math.min(1, (w.dunkel - 0.25) * 2);
@@ -2839,6 +2883,8 @@ export function zeichneWelt(c, G, t, dt, opts = {}) {
   const L = [];
   himmel(c, G, w, t);
   if (S.zeigt('h_polar') && w.dunkel > 0.25) polarlicht(c, G, w, t);
+  if (S.lichterfestStufe() >= 3) lichterfestStern(c, G, w, t, L);   // 11.12.: Lichterfest 75 %
+  if (S.lichterfestStufe() >= 4 && w.dunkel > 0.3) himmelslaternen(c, G, w, t, L);   // 11.12.: Lichterfest 100 %
   if (S.zeigt('e_schnuppen') && w.dunkel > 0.3) sternschnuppen(c, G, t);
 
   const e = ebeneFuer(c.canvas.width, c.canvas.height);

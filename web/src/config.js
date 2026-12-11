@@ -1251,3 +1251,55 @@ export const MUSIK_CREDITS = [
 export const ZAEHLER = 'punsch-lichterglanz';
 
 export const FEEDBACK = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSe54k8PrZGDBAHZaaTWH2LiJfo0OlOnMgKxy0DlxTuXnf-vzw/viewform', infoFeld: 'entry.364683706' };
+
+// ---------------------------------------------------------------------------
+// Fürs späte Spiel (11.12., Nutzerwunsch: „was für die, die schon alles gekauft haben")
+// ---------------------------------------------------------------------------
+// Ab welchem Anteil fertiger normaler Teile (zumZiel) das späte Spiel beginnt: Geschenke auf dem Markt, Lichterfest
+export const ENDSPIEL_ANTEIL = 0.9;
+// Medaillen je Minispiel (Rekord, skalierte Punkte): Bronze, Silber, Gold - „recht schwer“ (Nutzer).
+// Gemessen 11.12. (Bot, je 6 Runden, Normal / Schwer): Lichtung gut 2.473 perfekt 3.441 / gut 3.295 perfekt 5.365 ·
+// Christbaum 1.993 2.417 / 2.204 3.249 · Backstube 1.662 2.685 / 2.403 4.035 · Eisbahn 1.814 3.998 / 2.752 6.519 ·
+// Schlittenberg 2.043 2.203 / 3.261 3.539 · Schneeball 1.959 2.504 / 3.475 4.921.
+// Bronze ≈ Bot „gut“ auf Normal, Silber ≈ Bot „perfekt“ auf Normal, Gold nur auf Schwer und fast fehlerfrei.
+export const MINI_MEDAILLEN = {
+  lichtung: [2500, 3400, 4500], baum: [2000, 2400, 3000], back: [1800, 2700, 3500],
+  eis: [2400, 3600, 5000], berg: [2100, 2600, 3300], schnee: [2000, 2800, 4000],
+};
+export const MEDAILLEN = [
+  { name: 'Bronze', f: '#c8884a', hell: '#e8b07a', dunkel: '#8a5a2a' },
+  { name: 'Silber', f: '#c8ccd6', hell: '#f2f4f8', dunkel: '#8a8e9a' },
+  { name: 'Gold', f: '#e8b830', hell: '#fff0a0', dunkel: '#a87a10' },
+];
+export const MINI_NAMEN = { lichtung: 'Waldlichtung', baum: 'Christbaumverkauf', back: 'Backstube', eis: 'Eisbahn', berg: 'Schlittenberg', schnee: 'Schneeballwiese' };
+// Geschenke für die Stammgäste - nur auf dem Weihnachtsmarkt, erst im späten Spiel. Preis wie Markt-Ware
+// (haendlerPreis: `minuten` Einnahmen, mindestens `min`) - spät verdient man ~3.000 Sterne je Minute,
+// ein Geschenk kostet dann gut 900.000. Beim nächsten Besuch bedankt sich der Stammgast (`dank`).
+export const STAMM_GESCHENKE = {
+  hilde:  { name: 'Merinowolle in Rot und Grün', minuten: 300, min: 600000, stimmung: 6,
+    text: 'Feine, weiche Wolle für ihre Strickabende.',
+    dank: 'Für mich? Merinowolle, rot und grün! Waldi, Pfoten weg - die ist nicht für dich. Daraus stricke ich dir etwas, versprochen.' },
+  sophia: { name: 'Warme Handschuhe mit Klappe', minuten: 300, min: 600000, stimmung: 6,
+    text: 'Damit sie beim Briefe-Sortieren nicht friert.',
+    dank: 'Handschuhe mit Klappe! Jetzt kann ich Briefe sortieren UND frieren nicht mehr. Und tratschen geht damit sowieso. Du bist ein Schatz!' },
+  karl:   { name: 'Das große Witzebuch', minuten: 300, min: 600000, stimmung: 6,
+    text: 'Nachschub für seine Flachwitze - für mindestens ein Jahr.',
+    dank: 'Ein Witzebuch? Jetzt hab ich Nachschub bis nächstes Weihnachten! Was ist grün und klopft an die Tür? Ein Klopfsalat! Steht auf Seite eins.' },
+  lena:   { name: 'Schneekugel mit unserem Dorf', minuten: 300, min: 600000, stimmung: 6,
+    text: 'Mit dem Dorf und deinem Stand darin.',
+    dank: 'Eine Schneekugel! Da ist ja unser Dorf drin - und dein Stand! Die stelle ich ans Fenster. Dann sieht meine Familie sie gleich, wenn sie kommt.' },
+  franz:  { name: 'Fernglas für den Wald', minuten: 300, min: 600000, stimmung: 6,
+    text: 'Damit er den Waldkauz endlich zuerst sieht.',
+    dank: 'Ein Fernglas! Damit sehe ich den Waldkauz endlich, bevor er mich sieht. Wusstest du, dass Eulen ihren Kopf um bis zu 270 Grad drehen können?' },
+};
+// Lichterfest im Dorf: Spendenbarometer im Weihnachtsladen, erst im späten Spiel. Vier Stufen zu 25 %, jede
+// macht das Dorf heller und bringt ♥. Preis je Stufe wie Markt-Ware, jede Stufe 25 % teurer als die davor.
+export const LICHTERFEST = {
+  minuten: 450, min: 1200000, stimmung: 5,
+  stufen: [
+    { name: 'Die Kirche wird angestrahlt', kurz: 'Kirche angestrahlt' },
+    { name: 'Eine Lichterkette rund um den Kirchturm', kurz: 'Lichter am Kirchturm' },
+    { name: 'Ein großer Stern leuchtet über dem Dorf', kurz: 'Stern über dem Dorf' },
+    { name: 'Himmelslaternen steigen jeden Abend auf', kurz: 'Himmelslaternen' },
+  ],
+};

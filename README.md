@@ -155,6 +155,18 @@ Und wer wirklich **alles** sammelt - jede Variante, jede Deko aus Kalender,
 Aufträgen, Minispielen, vom Händler und vom Markt und jedes Rezept - bekommt
 zum Schluss den **Mini-Stern**, der im Kaminzimmer über dem Baum hängt.
 
+Unter dem Kaminzimmer hängt das **Ehrenbrett**: links sechs **Bonus-Socken** für alle,
+die wirklich alles machen (alle Varianten, alle Minispiel-Deko, Silber in allen
+Minispielen, alle Stammgast-Geschichten, Geschenke für alle Stammgäste, Lichterfest zu
+100 %), rechts je Minispiel eine **Medaille** - Bronze, Silber oder Gold für den
+Rekord. Die sind schwer: Gold gibt es nur auf „Schwer“ und fast ohne Fehler.
+
+**Fürs späte Spiel** (wenn fast alles gekauft ist): Auf dem **Weihnachtsmarkt** gibt es
+**Geschenke für die Stammgäste** (teuer, je ♥ +6) - beim nächsten Besuch bedanken sie
+sich. Und im **Weihnachtsladen** steht das **Lichterfest im Dorf**: Mit Sternen-Spenden
+wird das Dorf in vier Stufen festlich (Kirche angestrahlt, Lichter am Kirchturm, ein
+großer Stern über dem Dorf, Himmelslaternen am Abend), jede Stufe ♥ +5.
+
 ## Die Karte
 
 Der Knopf **Karte** unten links öffnet eine Übersichtskarte der Gegend, mit

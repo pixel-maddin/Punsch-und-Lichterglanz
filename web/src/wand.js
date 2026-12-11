@@ -9,7 +9,7 @@
  *
  * Nicht erreichte Socken sind dunkle Schattenrisse.
  */
-import { r, p } from './pixel.js?v=202612071300';
+import { r, p } from './pixel.js?v=202612111000';
 
 export const W = 160, H = 150;
 const REIHEN = [11, 38, 65];            // y der drei Schnüre
@@ -430,4 +430,59 @@ function geschenke(c) {
   paket(154, 136, 5, 4, '#d9a520', '#c8322e');
   paket(40, 134, 8, 6, '#7d3f8f', '#ffd84a');
   paket(111, 136, 6, 4, '#efe6d2', '#c8322e');
+}
+
+// ---------------------------------------------------------------------------
+// Ehrenbrett (11.12., Nutzerwunsch): unter dem Kaminzimmer ein Holzbrett - links an einer Schnur die
+// sechs Bonus-Socken, rechts an Haken je Minispiel eine Medaille (Bronze/Silber/Gold, sonst Schattenriss).
+// ---------------------------------------------------------------------------
+export const EW = 160, EH = 26;
+const BONUS_X = (i) => 11 + i * 15;     // Mitte oben je Bonus-Socke
+const MEDAILLE_X = (i) => 104 + i * 9;  // linker Rand je Medaille (7 breit)
+const BAND = ['#c8322e', '#2f7d3a', '#2f5d9e', '#7d3f8f', '#d9a520', '#3a8a9a'];
+/** socken: [true/false] × 6, medaillen: [0..3] × 6 (C.MEDAILLEN-Index + 1), farben: C.MEDAILLEN */
+export function zeichneEhrenbrett(c, socken, medaillen, farben, t = 0) {
+  c.clearRect(0, 0, EW, EH);
+  // Brett aus drei Planken, wie die Wand
+  const pl = ['#5a3820', '#4e3019', '#634026'];
+  for (let y = 0; y < EH; y++) r(c, 0, y, EW, 1, pl[Math.floor(y / 9) % 3]);
+  for (let x = 0; x < EW; x += 23) for (let y = 0; y < EH; y += 9) p(c, (x + y * 7) % EW, y + 4, '#3e2614');
+  r(c, 0, 0, EW, 1, '#7a5030'); r(c, 0, EH - 1, EW, 1, '#2e1c0e');
+  r(c, 96, 2, 1, EH - 4, '#3a2412');   // Trennleiste
+  // Schnur für die Socken
+  r(c, 3, 4, 90, 1, '#d8c8a0'); r(c, 3, 5, 90, 1, '#8a7a5a');
+  socken.forEach((ok, i) => {
+    const x = BONUS_X(i), y = 4;
+    socke(c, 24 + i, x - 5, y + 1, !ok);
+    p(c, x - 1, y, '#b89a6a'); p(c, x, y, '#b89a6a');   // Klammer
+  });
+  // Medaillen an Haken
+  medaillen.forEach((m, i) => {
+    const x = MEDAILLE_X(i), y = 3;
+    p(c, x + 3, y, '#9a8a6a');                                   // Haken
+    const band = m ? BAND[i] : '#2e1c0e', band2 = m ? mischeDunkel(BAND[i]) : '#2a180b';
+    for (let k = 1; k <= 5; k++) { p(c, x + 1 + (k > 3 ? 1 : 0), y + k, band); p(c, x + 5 - (k > 3 ? 1 : 0), y + k, band); p(c, x + 2, y + k, band2); p(c, x + 4, y + k, band2); p(c, x + 3, y + k, band); }
+    const f = m ? farben[m - 1] : null;
+    const scheibe = ['..XXX..', '.XXXXX.', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..'];
+    scheibe.forEach((z, yy) => { for (let xx = 0; xx < 7; xx++) if (z[xx] === 'X') {
+      const rand = yy === 0 || yy === 6 || xx === 0 || xx === 6 || (yy === 1 && (xx === 1 || xx === 5)) || (yy === 5 && (xx === 1 || xx === 5));
+      p(c, x + xx, y + 7 + yy, !f ? '#35200f' : rand ? f.dunkel : f.f);
+    } });
+    if (f) {
+      p(c, x + 2, y + 9, f.hell); p(c, x + 3, y + 9, f.hell); p(c, x + 2, y + 10, f.hell);   // Glanz
+      p(c, x + 3, y + 11, f.dunkel); p(c, x + 4, y + 10, f.dunkel);                     // Prägung
+      if (m === 3 && Math.sin(t * 3 + i) > 0.6) p(c, x + 5, y + 8, '#ffffff');           // Gold funkelt
+    }
+  });
+}
+function mischeDunkel(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.round(v * 0.72));
+  return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+/** Was liegt auf dem Ehrenbrett unter (x, y)? { art: 'socke'|'medaille', i } oder null */
+export function ehrenBei(x, y) {
+  for (let i = 0; i < 6; i++) { const sx = BONUS_X(i); if (x >= sx - 7 && x <= sx + 7 && y >= 2 && y <= 22) return { art: 'socke', i }; }
+  for (let i = 0; i < 6; i++) { const mx = MEDAILLE_X(i); if (x >= mx - 1 && x <= mx + 8 && y >= 1 && y <= 20) return { art: 'medaille', i }; }
+  return null;
 }
